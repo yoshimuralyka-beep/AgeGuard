@@ -1,0 +1,2014 @@
+import React, { useMemo, useState } from 'react';
+import { AppHeader } from '../components/AppHeader';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ContentCheckerCard } from '../components/ContentCheckerCard';
+import { NavigationBar } from '../components/NavigationBar';
+import { SafeImage } from '../components/SafeImage';
+import { useApp } from '../context/AppContext';
+import { GuardrailSettings, LinkedOnlineAccount, TimeLimits } from '../types';
+
+const TIER_OPTIONS = [
+  {
+    value: 'Junior Guard (6–9 yrs)',
+    label: 'Ages 6–9 (Young Child)',
+    hint: 'Only kid-friendly apps and learning sites allowed',
+  },
+  {
+    value: 'Pre-Teen Guard (10–11 yrs)',
+    label: 'Ages 10–11 (Pre-Teen)',
+    hint: 'Social media & mature games blocked automatically',
+  },
+  {
+    value: 'Teen Guard (12–14 yrs)',
+    label: 'Ages 12–14 (Early Teen)',
+    hint: 'Blocks 16+ apps, adult sites, and unmoderated chat',
+  },
+  {
+    value: 'Youth Guard (15–17 yrs)',
+    label: 'Ages 15–17 (Older Teen)',
+    hint: 'Blocks explicit adult sites and harmful apps',
+  },
+];
+
+type PendingProfileConfirm =
+  | { type: 'save-edit' }
+  | { type: 'delete-child' }
+  | { type: 'toggle-guardrail'; key: keyof GuardrailSettings; title: string; nextVal: boolean }
+  | { type: 'save-limits'; nextLimits: TimeLimits }
+  | { type: 'remove-account'; account: LinkedOnlineAccount }
+  | { type: 'toggle-lock'; nextLocked: boolean }
+  | null;
+
+export const ChildProfileManagement: React.FC = () => {
+  const {
+    navigate,
+    selectedChild,
+    setSelectedChild,
+    childProfiles,
+    addChildProfile,
+    updateChildProfile,
+    restoreChildSnapshot,
+    deleteChildProfile,
+    restoreDeletedChild,
+    addLinkedAccount,
+    updateLinkedAccount,
+    removeLinkedAccount,
+    restoreLinkedAccount,
+    lockedChildren,
+    setChildLocked,
+    guardrails,
+    toggleGuardrail,
+    setGuardrailsForChild,
+    overrideMinutes,
+    addOverrideMinutes,
+    clearOverrideMinutes,
+    timeLimits,
+    updateTimeLimits,
+    pushActivity,
+    removeActivityById,
+    ensureParentAuthorized,
+    showToast,
+  } = useApp();
+
+  const childList = Object.values(childProfiles);
+  const profile = childProfiles[selectedChild] || childList[0];
+  const activeChildId = profile.id;
+
+  const [syncing, setSyncing] = useState(false);
+  const [syncText, setSyncText] = useState('Checked 2m ago');
+  const [policyModalOpen, setPolicyModalOpen] = useState(false);
+  const [fineTuneModalOpen, setFineTuneModalOpen] = useState(false);
+  const [pendingConfirm, setPendingConfirm] = useState<PendingProfileConfirm>(null);
+
+  // Add New Child Modal State
+  const [addChildOpen, setAddChildOpen] = useState(false);
+  const [newChildName, setNewChildName] = useState('');
+  const [newChildAge, setNewChildAge] = useState('10');
+  const [newChildGrade, setNewChildGrade] = useState('5th Grade');
+  const [newChildDevice, setNewChildDevice] = useState('Family iPad');
+  const [newChildTier, setNewChildTier] = useState('Pre-Teen Guard (10–11 yrs)');
+  const [addChildError, setAddChildError] = useState<string | null>(null);
+  const [addChildMissingFields, setAddChildMissingFields] = useState<{
+    name?: boolean;
+    age?: boolean;
+    device?: boolean;
+  }>({});
+
+  // Editable Profile State + Inline Error
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [draftName, setDraftName] = useState(profile.name);
+  const [draftAge, setDraftAge] = useState(String(profile.age));
+  const [draftGrade, setDraftGrade] = useState(profile.grade);
+  const [draftDevice, setDraftDevice] = useState(profile.device);
+  const [draftTier, setDraftTier] = useState(profile.tier);
+  const [editProfileError, setEditProfileError] = useState<string | null>(null);
+  const [editMissingFields, setEditMissingFields] = useState<{
+    name?: boolean;
+    age?: boolean;
+    device?: boolean;
+  }>({});
+
+  // Add Linked Account Modal State + Inline Error
+  const [addAccountOpen, setAddAccountOpen] = useState(false);
+  const [newPlatform, setNewPlatform] = useState('');
+  const [newHandle, setNewHandle] = useState('');
+  const [newCategory, setNewCategory] = useState('Education');
+  const [newStatus, setNewStatus] = useState<LinkedOnlineAccount['status']>('Monitored');
+  const [addAccountError, setAddAccountError] = useState<string | null>(null);
+  const [addAccountMissing, setAddAccountMissing] = useState<{
+    platform?: boolean;
+    handle?: boolean;
+  }>({});
+
+  const currentLimits = timeLimits[activeChildId] || { social: 30, games: 60, web: 60 };
+  const [draftLimits, setDraftLimits] = useState(currentLimits);
+
+  const openEditProfile = () => {
+    if (!ensureParentAuthorized()) return;
+    setDraftName(profile.name);
+    setDraftAge(String(profile.age));
+    setDraftGrade(profile.grade);
+    setDraftDevice(profile.device);
+    setDraftTier(profile.tier);
+    setEditProfileError(null);
+    setEditMissingFields({});
+    setIsEditingProfile(true);
+  };
+
+  const handleEditFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedName = draftName.trim();
+    const trimmedDevice = draftDevice.trim();
+    const parsedAge = parseInt(draftAge, 10);
+
+    const missing = {
+      name: !trimmedName,
+      age: !draftAge.trim() || Number.isNaN(parsedAge),
+      device: !trimmedDevice,
+    };
+
+    if (missing.name || missing.age || missing.device) {
+      setEditMissingFields(missing);
+      setEditProfileError('Please complete all required fields before continuing.');
+      return;
+    }
+
+    if (trimmedName.length < 2) {
+      setEditMissingFields({ name: true });
+      setEditProfileError('Please enter your child’s name (at least 2 letters).');
+      return;
+    }
+    if (parsedAge < 3 || parsedAge > 18) {
+      setEditMissingFields({ age: true });
+      setEditProfileError('Please enter a valid age between 3 and 18.');
+      return;
+    }
+
+    const duplicate = childList.some(
+      (c) =>
+        c.id !== activeChildId &&
+        c.name.trim().toLowerCase() === trimmedName.toLowerCase()
+    );
+    if (duplicate) {
+      setEditMissingFields({ name: true });
+      setEditProfileError('This profile already exists.');
+      return;
+    }
+
+    setEditMissingFields({});
+    setEditProfileError(null);
+    setPendingConfirm({ type: 'save-edit' });
+  };
+
+  const executeConfirmedEdit = () => {
+    const parsedAge = parseInt(draftAge, 10);
+    const res = updateChildProfile(activeChildId, {
+      name: draftName.trim(),
+      age: parsedAge,
+      grade: draftGrade.trim() || profile.grade,
+      device: draftDevice.trim(),
+      tier: draftTier,
+    });
+    setPendingConfirm(null);
+
+    if (!res.ok || !res.previousProfile) {
+      setEditProfileError(
+        res.error || 'Something went wrong. Your changes were not saved. Please try again.'
+      );
+      showToast(
+        res.error || 'Something went wrong. Your changes were not saved. Please try again.',
+        'error',
+        'danger'
+      );
+      return;
+    }
+
+    const prevProfile = res.previousProfile;
+    setIsEditingProfile(false);
+    showToast(
+      'Profile updated successfully.',
+      'check_circle',
+      'success',
+      {
+        label: 'UNDO',
+        onUndo: () => {
+          restoreChildSnapshot(prevProfile);
+          showToast('Changes successfully reversed.', 'undo', 'success');
+        },
+      }
+    );
+  };
+
+  const executeConfirmedDeleteChild = () => {
+    const res = deleteChildProfile(activeChildId);
+    setPendingConfirm(null);
+
+    if (!res.ok || !res.snapshot) {
+      showToast(
+        res.error || 'Something went wrong. Your changes were not saved. Please try again.',
+        'error',
+        'danger'
+      );
+      return;
+    }
+
+    const snapshot = res.snapshot;
+    showToast(
+      'Child profile deleted.',
+      'delete',
+      'default',
+      {
+        label: 'UNDO',
+        onUndo: () => {
+          restoreDeletedChild(snapshot);
+          showToast('Profile successfully restored.', 'restore', 'success');
+        },
+      }
+    );
+  };
+
+  const handleCreateChild = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ensureParentAuthorized()) return;
+    const trimmedName = newChildName.trim();
+    const trimmedDevice = newChildDevice.trim();
+    const parsedAge = parseInt(newChildAge, 10);
+
+    const missing = {
+      name: !trimmedName,
+      age: !newChildAge.trim() || Number.isNaN(parsedAge),
+      device: !trimmedDevice,
+    };
+
+    if (missing.name || missing.age || missing.device) {
+      setAddChildMissingFields(missing);
+      setAddChildError('Please complete all required fields before continuing.');
+      return;
+    }
+
+    if (trimmedName.length < 2) {
+      setAddChildMissingFields({ name: true });
+      setAddChildError('Please enter your child’s name (at least 2 letters).');
+      return;
+    }
+    if (parsedAge < 3 || parsedAge > 18) {
+      setAddChildMissingFields({ age: true });
+      setAddChildError('Please enter a valid age between 3 and 18.');
+      return;
+    }
+
+    const prevSelected = activeChildId;
+    const res = addChildProfile({
+      name: trimmedName,
+      age: parsedAge,
+      grade: newChildGrade.trim() || 'Student',
+      device: trimmedDevice,
+      tier: newChildTier,
+    });
+
+    if (!res.ok || !res.profile) {
+      setAddChildMissingFields({ name: true });
+      setAddChildError(
+        res.error || 'Something went wrong. Your changes were not saved. Please try again.'
+      );
+      return;
+    }
+
+    const createdProfile = res.profile;
+    setAddChildMissingFields({});
+    setAddChildError(null);
+    setAddChildOpen(false);
+    setNewChildName('');
+
+    showToast(
+      `Added ${createdProfile.name}.`,
+      'person_add',
+      'success',
+      {
+        label: 'UNDO',
+        onUndo: () => {
+          deleteChildProfile(createdProfile.id);
+          setSelectedChild(prevSelected);
+          showToast('New child profile removed.', 'undo');
+        },
+      }
+    );
+  };
+
+  const handleAddAccount = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ensureParentAuthorized()) return;
+    const missing = {
+      platform: !newPlatform.trim(),
+      handle: !newHandle.trim(),
+    };
+    if (missing.platform || missing.handle) {
+      setAddAccountMissing(missing);
+      setAddAccountError('Please complete all required fields before continuing.');
+      return;
+    }
+
+    const res = addLinkedAccount(activeChildId, {
+      platform: newPlatform.trim(),
+      handle: newHandle.trim(),
+      category: newCategory,
+      status: newStatus,
+    });
+
+    if (!res.ok || !res.account) {
+      setAddAccountMissing({ platform: true, handle: true });
+      setAddAccountError(
+        res.error || 'Something went wrong. Your changes were not saved. Please try again.'
+      );
+      return;
+    }
+
+    const addedAcc = res.account;
+    setAddAccountMissing({});
+    setAddAccountError(null);
+    setNewPlatform('');
+    setNewHandle('');
+    setAddAccountOpen(false);
+
+    showToast(
+      `Added ${addedAcc.platform} for ${profile.name.split(' ')[0]}.`,
+      'link',
+      'success',
+      {
+        label: 'UNDO',
+        onUndo: () => {
+          removeLinkedAccount(activeChildId, addedAcc.id);
+          showToast(`Removed ${addedAcc.platform}.`, 'undo');
+        },
+      }
+    );
+  };
+
+  const openFineTune = () => {
+    if (!ensureParentAuthorized()) return;
+    setDraftLimits(timeLimits[activeChildId] || { social: 30, games: 60, web: 60 });
+    setFineTuneModalOpen(true);
+  };
+
+  const activeGuardrails = guardrails[activeChildId] || {
+    social: true,
+    games: true,
+    web: true,
+    ai: true,
+  };
+  const activeCount = Object.values(activeGuardrails).filter(Boolean).length;
+  const activeOverride = overrideMinutes[activeChildId] || 0;
+
+  const overrideUntilString = useMemo(() => {
+    if (activeOverride <= 0) return '';
+    const d = new Date();
+    d.setMinutes(d.getMinutes() + activeOverride);
+    const hrs = d.getHours();
+    const mins = d.getMinutes();
+    const ampm = hrs >= 12 ? 'PM' : 'AM';
+    const h12 = hrs % 12 || 12;
+    const mPad = mins < 10 ? `0${mins}` : `${mins}`;
+    return `${h12}:${mPad} ${ampm}`;
+  }, [activeOverride]);
+
+  const handleSync = () => {
+    setSyncing(true);
+    setSyncText('Checking...');
+    window.setTimeout(() => {
+      setSyncing(false);
+      setSyncText('Checked just now');
+      showToast(
+        `Safety rules updated on ${profile.name.split(' ')[0]}’s device`,
+        'cloud_done',
+        'success'
+      );
+    }, 600);
+  };
+
+  const formatTimeLabel = (mins: number) => {
+    if (mins === 0) return '0 mins (Blocked)';
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h === 0) return `${m} mins / day`;
+    if (m === 0) return `${h}h / day`;
+    return `${h}h ${m}m / day`;
+  };
+
+  const guardrailItems: Array<{
+    key: keyof GuardrailSettings;
+    title: string;
+    tag: string;
+    desc: string;
+    icon: string;
+    iconBg: string;
+  }> = [
+    {
+      key: 'social',
+      title: 'Social Media Apps',
+      tag: 'Ages 13+ Only',
+      desc: 'Blocks TikTok, Discord, and Snapchat unless you approve them first.',
+      icon: 'groups',
+      iconBg: 'bg-indigo-50 text-indigo-700',
+    },
+    {
+      key: 'games',
+      title: 'Mature Games & Spending',
+      tag: 'Blocks 16+ Games',
+      desc: 'Blocks games rated for ages 16+ and stops accidental in-app purchases.',
+      icon: 'sports_esports',
+      iconBg: 'bg-blue-50 text-blue-700',
+    },
+    {
+      key: 'web',
+      title: 'Safe Web Browsing',
+      tag: 'SafeSearch On',
+      desc: 'Keeps Google & Bing SafeSearch turned on and blocks adult websites.',
+      icon: 'travel_explore',
+      iconBg: 'bg-teal-50 text-teal-700',
+    },
+    {
+      key: 'ai',
+      title: 'AI Chat Safety',
+      tag: 'Protected',
+      desc: 'Blocks unfiltered AI chatbots and unverified AI companion apps.',
+      icon: 'smart_toy',
+      iconBg: 'bg-purple-50 text-purple-700',
+    },
+  ];
+
+  const isChildLocked = Boolean(lockedChildren[activeChildId]);
+  const childFirstName = profile.name.split(' ')[0];
+
+  const cycleAccountStatus = (acc: LinkedOnlineAccount) => {
+    if (!ensureParentAuthorized()) return;
+    const prevStatus = acc.status;
+    const order: LinkedOnlineAccount['status'][] = ['Verified', 'Monitored', 'Restricted'];
+    const nextStatus = order[(order.indexOf(acc.status) + 1) % order.length];
+    updateLinkedAccount(activeChildId, acc.id, { status: nextStatus });
+    const friendly =
+      nextStatus === 'Verified'
+        ? 'Trusted'
+        : nextStatus === 'Monitored'
+        ? 'Watched'
+        : 'Blocked';
+    showToast(
+      `${acc.platform} changed to "${friendly}".`,
+      'manage_accounts',
+      'success',
+      {
+        label: 'UNDO',
+        onUndo: () => {
+          updateLinkedAccount(activeChildId, acc.id, { status: prevStatus });
+          showToast(`${acc.platform} access rule restored.`, 'undo', 'success');
+        },
+      }
+    );
+  };
+
+  const statusDisplayLabel = (status: LinkedOnlineAccount['status']) => {
+    if (status === 'Verified') return 'Trusted';
+    if (status === 'Monitored') return 'Watched';
+    return 'Blocked';
+  };
+
+  const executePendingConfirm = () => {
+    if (!pendingConfirm) return;
+    if (!ensureParentAuthorized()) {
+      setPendingConfirm(null);
+      return;
+    }
+
+    if (pendingConfirm.type === 'save-edit') {
+      executeConfirmedEdit();
+      return;
+    }
+
+    if (pendingConfirm.type === 'delete-child') {
+      executeConfirmedDeleteChild();
+      return;
+    }
+
+    if (pendingConfirm.type === 'toggle-guardrail') {
+      const prevGuardrails = { ...activeGuardrails };
+      toggleGuardrail(activeChildId, pendingConfirm.key);
+      const changedTitle = pendingConfirm.title;
+      setPendingConfirm(null);
+      showToast(
+        'Age restrictions updated.',
+        'shield',
+        'success',
+        {
+          label: 'UNDO',
+          onUndo: () => {
+            setGuardrailsForChild(activeChildId, prevGuardrails);
+            showToast(
+              `Previous age restriction settings for "${changedTitle}" restored.`,
+              'undo',
+              'success'
+            );
+          },
+        }
+      );
+      return;
+    }
+
+    if (pendingConfirm.type === 'save-limits') {
+      const prevLimits = { ...currentLimits };
+      updateTimeLimits(activeChildId, pendingConfirm.nextLimits);
+      setPendingConfirm(null);
+      setFineTuneModalOpen(false);
+      showToast(
+        `Daily time limits updated for ${childFirstName}.`,
+        'check_circle',
+        'success',
+        {
+          label: 'UNDO',
+          onUndo: () => {
+            updateTimeLimits(activeChildId, prevLimits);
+            showToast('Previous daily time limits restored.', 'undo', 'success');
+          },
+        }
+      );
+      return;
+    }
+
+    if (pendingConfirm.type === 'remove-account') {
+      const removed = removeLinkedAccount(activeChildId, pendingConfirm.account.id);
+      setPendingConfirm(null);
+      if (!removed) {
+        showToast(
+          'Something went wrong. Your changes were not saved. Please try again.',
+          'error',
+          'danger'
+        );
+        return;
+      }
+      showToast(
+        `Removed "${removed.account.platform}".`,
+        'link_off',
+        'default',
+        {
+          label: 'UNDO',
+          onUndo: () => {
+            restoreLinkedAccount(activeChildId, removed.account, removed.index);
+            showToast(`"${removed.account.platform}" restored.`, 'restore', 'success');
+          },
+        }
+      );
+      return;
+    }
+
+    if (pendingConfirm.type === 'toggle-lock') {
+      const prevLocked = isChildLocked;
+      const nextLocked = pendingConfirm.nextLocked;
+      setChildLocked(activeChildId, nextLocked);
+      setPendingConfirm(null);
+
+      const actId = pushActivity({
+        title: nextLocked
+          ? `Locked ${childFirstName}'s Device`
+          : `Unlocked ${childFirstName}'s Device`,
+        category: 'Device Lock',
+        childId: activeChildId,
+        childName: childFirstName,
+        status: nextLocked ? 'blocked' : 'allowed',
+        icon: nextLocked ? 'lock' : 'lock_open',
+        alertTitle: nextLocked ? 'Device locked by parent' : undefined,
+        alertDescription: nextLocked
+          ? `Apps and websites are paused on ${profile.device} until unlocked.`
+          : undefined,
+        badgeText: nextLocked ? undefined : 'Device Unlocked',
+        metaRight: nextLocked ? undefined : 'Updated by you',
+      });
+
+      showToast(
+        nextLocked
+          ? `${childFirstName}'s device is now locked.`
+          : `${childFirstName}'s device is now unlocked.`,
+        nextLocked ? 'lock' : 'lock_open',
+        nextLocked ? 'danger' : 'success',
+        {
+          label: 'UNDO',
+          onUndo: () => {
+            setChildLocked(activeChildId, prevLocked);
+            removeActivityById(actId);
+            showToast(
+              prevLocked
+                ? `${childFirstName}'s device lock restored.`
+                : `${childFirstName}'s device unlocked again.`,
+              'undo',
+              'success'
+            );
+          },
+        }
+      );
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-background text-on-surface relative">
+      {/* Unified Top Sticky Header */}
+      <AppHeader
+        title="Child Settings"
+        subtitle="Protection & Limits"
+        backButton={{
+          id: 'back-btn',
+          ariaLabel: 'Go back to Home',
+          onClick: () => navigate('dashboard', 'push_back'),
+        }}
+        profileButtonId="header-avatar-btn"
+        rightSlot={
+          <button
+            id="add-child-header-btn"
+            type="button"
+            onClick={() => {
+              if (!ensureParentAuthorized()) return;
+              setAddChildError(null);
+              setAddChildMissingFields({});
+              setAddChildOpen(true);
+            }}
+            className="px-3 py-1.5 min-h-[36px] rounded-xl bg-teal-500 hover:bg-teal-400 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <span className="material-symbols-outlined text-[16px]">person_add</span>
+            <span className="hidden min-[380px]:inline">Add Child</span>
+          </button>
+        }
+      />
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto overflow-x-hidden pb-10 scroll-smooth bg-surface">
+        <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5 space-y-5">
+          {/* Child Switcher Pills */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+              {childList.map((c) => {
+                const active = c.id === activeChildId;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedChild(c.id);
+                      setIsEditingProfile(false);
+                      setEditProfileError(null);
+                    }}
+                    className={`flex items-center gap-2 px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer shrink-0 ${
+                      active
+                        ? 'bg-primary-container text-on-primary shadow-sm'
+                        : 'bg-surface-container-lowest text-on-surface border border-surface-container hover:bg-surface-container-low'
+                    }`}
+                  >
+                    <SafeImage
+                      src={c.avatar}
+                      alt={c.name}
+                      className="w-6 h-6 rounded-full object-cover"
+                      fallbackInitials={c.initials}
+                    />
+                    <span>
+                      {c.name.split(' ')[0]} (Age {c.age})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              id="add-child-inline-btn"
+              type="button"
+              onClick={() => {
+                if (!ensureParentAuthorized()) return;
+                setAddChildError(null);
+                setAddChildMissingFields({});
+                setAddChildOpen(true);
+              }}
+              className="px-3.5 py-2 min-h-[40px] rounded-xl bg-surface-container-lowest border border-surface-container text-xs font-semibold text-secondary hover:text-on-surface hover:bg-surface-container-low flex items-center gap-1.5 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">add_circle</span>
+              <span>Add Another Child</span>
+            </button>
+          </div>
+
+          {/* Top 2-Column Responsive Grid: Hero Card + Extra Time & Limits */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            {/* Hero Status Card */}
+            <section className="lg:col-span-7 bg-[#0e1c2f] text-white rounded-2xl p-4 md:p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
+              <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-teal-500/10 blur-2xl pointer-events-none" />
+              <div className="relative z-10 flex flex-col gap-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div
+                    id="status-pill"
+                    className={`inline-flex items-center gap-1.5 text-xs font-bold ${
+                      isChildLocked ? 'text-red-300' : 'text-teal-300'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">
+                      {isChildLocked ? 'lock' : 'verified_user'}
+                    </span>
+                    <span id="status-text">
+                      {isChildLocked
+                        ? 'Device is currently locked'
+                        : 'Your child’s access restrictions are turned on'}
+                    </span>
+                  </div>
+
+                  <button
+                    id="sync-btn"
+                    type="button"
+                    onClick={handleSync}
+                    className="text-xs text-slate-200 hover:text-white active:opacity-70 flex items-center gap-1.5 transition-colors cursor-pointer bg-white/10 hover:bg-white/15 px-3 py-1.5 rounded-full"
+                  >
+                    <span id="sync-text">{syncText}</span>
+                    <span
+                      id="sync-icon"
+                      className={`material-symbols-outlined text-[14px] ${
+                        syncing ? 'animate-spin' : ''
+                      }`}
+                    >
+                      refresh
+                    </span>
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-3.5">
+                  <div className="relative shrink-0">
+                    <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-700 shadow-inner">
+                      <SafeImage
+                        src={profile.avatar}
+                        alt={profile.name}
+                        className="w-full h-full object-cover"
+                        fallbackInitials={profile.initials}
+                      />
+                    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="font-display text-lg font-bold text-white tracking-tight truncate">
+                        {profile.name}
+                      </h2>
+                      <span className="text-xs font-semibold text-teal-300">
+                        · Age {profile.age} · {profile.grade}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-300 flex items-center gap-1 mt-0.5 truncate">
+                      <span className="material-symbols-outlined text-[14px] text-slate-400">
+                        smartphone
+                      </span>
+                      <span>Device: {profile.device}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-white/10 backdrop-blur-xs border border-white/10 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-teal-400/20 text-teal-300 flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-[18px]">verified</span>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-white truncate">
+                        {profile.tier}
+                      </div>
+                      <div className="text-[11px] text-slate-300 truncate">
+                        {profile.tierSubtitle}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    id="view-policy-btn"
+                    type="button"
+                    onClick={() => setPolicyModalOpen(true)}
+                    className="shrink-0 px-3 py-2 min-h-[38px] rounded-lg bg-teal-500/25 hover:bg-teal-500/35 active:scale-95 text-teal-100 border border-teal-400/30 text-xs font-semibold transition-all cursor-pointer"
+                  >
+                    What&apos;s Blocked?
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Give Extra Time & Daily Screen Limits */}
+            <section className="lg:col-span-5 bg-surface-container-lowest rounded-2xl p-4 md:p-5 shadow-sm border border-surface-container/70 flex flex-col justify-between gap-3">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-on-tertiary-container text-[20px]">
+                      hourglass_top
+                    </span>
+                    <span className="text-sm font-bold text-on-surface">
+                      Extra Time &amp; Daily Limits
+                    </span>
+                  </div>
+                  {activeOverride > 0 && (
+                    <span className="text-xs font-bold text-on-tertiary-container tabular-nums">
+                      +{activeOverride}m Added
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  Give {childFirstName} extra time today for homework or a treat, or change their
+                  daily screen time limits.
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5">
+                  <button
+                    id="quick-override-btn"
+                    type="button"
+                    onClick={() => {
+                      if (!ensureParentAuthorized()) return;
+                      const next = addOverrideMinutes(activeChildId, 30);
+                      const actId = pushActivity({
+                        title: `Gave ${childFirstName} +30 Mins Extra Time`,
+                        category: 'Extra Time Granted',
+                        childId: activeChildId,
+                        childName: childFirstName,
+                        status: 'allowed',
+                        icon: 'timer',
+                        badgeText: `${next} mins extra today`,
+                        metaRight: 'Approved by you',
+                      });
+                      showToast(
+                        `Added 30 extra minutes for ${childFirstName}.`,
+                        'hourglass_bottom',
+                        'success',
+                        {
+                          label: 'UNDO',
+                          onUndo: () => {
+                            addOverrideMinutes(activeChildId, -30);
+                            removeActivityById(actId);
+                            showToast('Extra 30 minutes removed.', 'undo');
+                          },
+                        }
+                      );
+                    }}
+                    className="py-2.5 px-3 min-h-[46px] rounded-xl bg-primary-container hover:bg-inverse-surface active:scale-[0.98] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[18px] text-teal-400">
+                      timer
+                    </span>
+                    <span className="tabular-nums">
+                      {activeOverride > 0 ? `+30m (${activeOverride}m)` : 'Give +30 Mins'}
+                    </span>
+                  </button>
+
+                  <button
+                    id="fine-tune-btn"
+                    type="button"
+                    onClick={openFineTune}
+                    className="py-2.5 px-3 min-h-[46px] rounded-xl bg-surface-container hover:bg-surface-container-high active:scale-[0.98] text-on-surface text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[18px] text-secondary">
+                      tune
+                    </span>
+                    <span>Set Daily Limits</span>
+                  </button>
+                </div>
+
+                {activeOverride > 0 && (
+                  <div
+                    id="override-notice"
+                    className="p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-xs flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="material-symbols-outlined text-teal-700 text-[18px] shrink-0">
+                        check_circle
+                      </span>
+                      <span className="truncate font-medium tabular-nums">
+                        Extra time ends at {overrideUntilString} (+{activeOverride}m)
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Stop extra time"
+                      onClick={() => {
+                        if (!ensureParentAuthorized()) return;
+                        const prevMins = activeOverride;
+                        clearOverrideMinutes(activeChildId);
+                        showToast(
+                          'Extra time stopped.',
+                          'schedule',
+                          'default',
+                          {
+                            label: 'UNDO',
+                            onUndo: () => {
+                              addOverrideMinutes(activeChildId, prevMins);
+                              showToast(`Restored +${prevMins} mins extra time.`, 'undo', 'success');
+                            },
+                          }
+                        );
+                      }}
+                      className="text-teal-800 hover:text-teal-950 font-semibold px-2 py-1 rounded hover:bg-teal-100 cursor-pointer shrink-0"
+                    >
+                      Stop
+                    </button>
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+
+          {/* Child Profile Details & Edit Form + Connected Accounts */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {/* Child Profile Details Card */}
+            <section className="lg:col-span-6 bg-surface-container-lowest rounded-2xl p-4 md:p-5 shadow-sm border border-surface-container/70 space-y-4">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-secondary text-[20px]">
+                    badge
+                  </span>
+                  <h3 className="font-display text-base font-bold text-on-surface">
+                    Child Information
+                  </h3>
+                </div>
+                {!isEditingProfile && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      id="edit-profile-btn"
+                      type="button"
+                      onClick={openEditProfile}
+                      className="px-3 py-1.5 min-h-[38px] rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[15px]">edit</span>
+                      Edit Details
+                    </button>
+                    <button
+                      id="delete-profile-btn"
+                      type="button"
+                      onClick={() => {
+                        if (!ensureParentAuthorized()) return;
+                        if (childList.length <= 1) {
+                          showToast(
+                            'You need at least one child profile in AgeGuard.',
+                            'info',
+                            'danger'
+                          );
+                          return;
+                        }
+                        setPendingConfirm({ type: 'delete-child' });
+                      }}
+                      className="px-3 py-1.5 min-h-[38px] rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[15px]">delete</span>
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {isEditingProfile ? (
+                <form onSubmit={handleEditFormSubmit} noValidate className="space-y-3">
+                  {editProfileError && (
+                    <div
+                      role="alert"
+                      className="p-3 rounded-xl bg-error-container/50 border border-error/25 text-xs text-error font-semibold flex items-start gap-2"
+                    >
+                      <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">
+                        error
+                      </span>
+                      <span>{editProfileError}</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="text-xs font-semibold text-on-surface-variant block mb-1">
+                        Child&apos;s Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={draftName}
+                        aria-invalid={Boolean(editMissingFields.name)}
+                        onChange={(e) => {
+                          setDraftName(e.target.value);
+                          setEditMissingFields((p) => ({ ...p, name: false }));
+                          if (editProfileError) setEditProfileError(null);
+                        }}
+                        className={`w-full h-11 px-3 rounded-xl bg-surface-container-low text-sm text-on-surface border focus:outline-none ${
+                          editMissingFields.name
+                            ? 'border-error ring-2 ring-error/20'
+                            : 'border-surface-container focus:ring-2 focus:ring-primary-container'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-on-surface-variant block mb-1">
+                        Age (3–18) *
+                      </label>
+                      <input
+                        type="number"
+                        min={3}
+                        max={18}
+                        value={draftAge}
+                        aria-invalid={Boolean(editMissingFields.age)}
+                        onChange={(e) => {
+                          setDraftAge(e.target.value);
+                          setEditMissingFields((p) => ({ ...p, age: false }));
+                          if (editProfileError) setEditProfileError(null);
+                        }}
+                        className={`w-full h-11 px-3 rounded-xl bg-surface-container-low text-sm text-on-surface border focus:outline-none tabular-nums ${
+                          editMissingFields.age
+                            ? 'border-error ring-2 ring-error/20'
+                            : 'border-surface-container focus:ring-2 focus:ring-primary-container'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-on-surface-variant block mb-1">
+                        School Grade
+                      </label>
+                      <input
+                        type="text"
+                        value={draftGrade}
+                        onChange={(e) => setDraftGrade(e.target.value)}
+                        placeholder="e.g. 7th Grade"
+                        className="w-full h-11 px-3 rounded-xl bg-surface-container-low text-sm text-on-surface border border-surface-container focus:outline-none focus:ring-2 focus:ring-primary-container"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-on-surface-variant block mb-1">
+                        Main Device *
+                      </label>
+                      <input
+                        type="text"
+                        value={draftDevice}
+                        aria-invalid={Boolean(editMissingFields.device)}
+                        onChange={(e) => {
+                          setDraftDevice(e.target.value);
+                          setEditMissingFields((p) => ({ ...p, device: false }));
+                          if (editProfileError) setEditProfileError(null);
+                        }}
+                        className={`w-full h-11 px-3 rounded-xl bg-surface-container-low text-sm text-on-surface border focus:outline-none ${
+                          editMissingFields.device
+                            ? 'border-error ring-2 ring-error/20'
+                            : 'border-surface-container focus:ring-2 focus:ring-primary-container'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-on-surface-variant block mb-1">
+                        Age Safety Level
+                      </label>
+                      <select
+                        value={draftTier}
+                        onChange={(e) => setDraftTier(e.target.value)}
+                        className="w-full h-11 px-3 rounded-xl bg-surface-container-low text-sm text-on-surface border border-surface-container focus:outline-none focus:ring-2 focus:ring-primary-container"
+                      >
+                        {TIER_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditProfileError(null);
+                        setEditMissingFields({});
+                        setIsEditingProfile(false);
+                      }}
+                      className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-surface-container text-on-surface text-xs font-semibold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="flex-1 py-2.5 min-h-[44px] rounded-xl bg-primary-container text-on-primary text-xs font-semibold cursor-pointer"
+                    >
+                      Save Changes
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-surface-container-low">
+                    <span className="text-[11px] font-bold text-on-surface-variant block">
+                      Child Name
+                    </span>
+                    <span className="text-sm font-semibold text-on-surface mt-0.5 block truncate">
+                      {profile.name}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-surface-container-low">
+                    <span className="text-[11px] font-bold text-on-surface-variant block">
+                      Age &amp; Grade
+                    </span>
+                    <span className="text-sm font-semibold text-on-surface mt-0.5 block tabular-nums">
+                      {profile.age} yrs · {profile.grade}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-surface-container-low">
+                    <span className="text-[11px] font-bold text-on-surface-variant block">
+                      Device Used
+                    </span>
+                    <span className="text-sm font-semibold text-on-surface mt-0.5 block truncate">
+                      {profile.device}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-surface-container-low">
+                    <span className="text-[11px] font-bold text-on-surface-variant block">
+                      Age Safety Group
+                    </span>
+                    <span className="text-sm font-semibold text-secondary mt-0.5 block truncate">
+                      {profile.tier}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Connected Accounts Section */}
+            <section className="lg:col-span-6 bg-surface-container-lowest rounded-2xl p-4 md:p-5 shadow-sm border border-surface-container/70 space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-on-tertiary-container text-[20px]">
+                    link
+                  </span>
+                  <div>
+                    <h3 className="font-display text-base font-bold text-on-surface">
+                      Connected Accounts
+                    </h3>
+                    <p className="text-xs text-on-surface-variant tabular-nums">
+                      Tap a badge to change if an account is Trusted, Watched, or Blocked.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  id="add-account-btn"
+                  type="button"
+                  onClick={() => {
+                    if (!ensureParentAuthorized()) return;
+                    setAddAccountError(null);
+                    setAddAccountMissing({});
+                    setAddAccountOpen(true);
+                  }}
+                  className="px-3 py-1.5 min-h-[38px] rounded-xl bg-primary-container text-on-primary text-xs font-semibold flex items-center gap-1 hover:bg-inverse-surface transition-colors cursor-pointer shrink-0"
+                >
+                  <span className="material-symbols-outlined text-[16px]">add</span>
+                  Add Account
+                </button>
+              </div>
+
+              {profile.linkedAccounts.length === 0 ? (
+                <div className="p-4 rounded-xl bg-surface-container-low text-center text-xs text-on-surface-variant">
+                  No online accounts added yet. Tap &quot;Add Account&quot; to keep track of a
+                  school or game account.
+                </div>
+              ) : (
+                <div className="divide-y divide-surface-container">
+                  {profile.linkedAccounts.map((acc) => (
+                    <div
+                      key={acc.id}
+                      className="py-2.5 flex items-center justify-between gap-2.5"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs sm:text-sm font-bold text-on-surface truncate">
+                            {acc.platform}
+                          </span>
+                          <span className="text-[11px] text-on-surface-variant">
+                            · {acc.category}
+                          </span>
+                        </div>
+                        <p className="text-xs text-on-surface-variant truncate mt-0.5">
+                          {acc.handle}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => cycleAccountStatus(acc)}
+                          title="Tap to change supervision level"
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors inline-flex items-center gap-1 ${
+                            acc.status === 'Verified'
+                              ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                              : acc.status === 'Monitored'
+                              ? 'bg-blue-50 text-blue-800 hover:bg-blue-100'
+                              : 'bg-red-50 text-red-800 hover:bg-red-100'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[13px]">
+                            {acc.status === 'Verified'
+                              ? 'check_circle'
+                              : acc.status === 'Monitored'
+                              ? 'visibility'
+                              : 'block'}
+                          </span>
+                          {statusDisplayLabel(acc.status)}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${acc.platform}`}
+                          onClick={() => {
+                            if (!ensureParentAuthorized()) return;
+                            setPendingConfirm({ type: 'remove-account', account: acc });
+                          }}
+                          className="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container/30 transition-colors cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[17px]">delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Age Restrictions for This Child (Confirmation + Undo) */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <div>
+                <h3 className="font-display text-base sm:text-lg font-bold text-on-surface">
+                  Age Restrictions &amp; Safety Rules for {childFirstName}
+                </h3>
+                <p className="text-xs text-on-surface-variant">
+                  Changing a rule asks for confirmation first so nothing is switched off by mistake.
+                </p>
+              </div>
+              <span
+                id="guardrails-counter"
+                className={`text-xs font-bold tabular-nums px-2.5 py-1 rounded-lg ${
+                  activeCount === 4
+                    ? 'bg-emerald-50 text-emerald-800'
+                    : activeCount === 0
+                    ? 'bg-red-50 text-red-700'
+                    : 'bg-amber-50 text-amber-800'
+                }`}
+              >
+                {activeCount} of 4 Turned On
+              </span>
+            </div>
+
+            <div id="guardrails-container" className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {guardrailItems.map((item) => {
+                const isOn = activeGuardrails[item.key];
+                const requestToggle = () => {
+                  if (!ensureParentAuthorized()) return;
+                  setPendingConfirm({
+                    type: 'toggle-guardrail',
+                    key: item.key,
+                    title: item.title,
+                    nextVal: !isOn,
+                  });
+                };
+
+                return (
+                  <div
+                    key={item.key}
+                    data-id={item.key}
+                    role="button"
+                    tabIndex={0}
+                    onClick={requestToggle}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        requestToggle();
+                      }
+                    }}
+                    className="guardrail-card bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-surface-container/70 flex items-center justify-between gap-3 cursor-pointer select-none hover:border-surface-container-highest transition-colors"
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${item.iconBg}`}
+                      >
+                        <span className="material-symbols-outlined text-[21px]">{item.icon}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs sm:text-sm font-bold text-on-surface">
+                            {item.title}
+                          </span>
+                          <span className="text-[11px] font-semibold text-secondary">
+                            · {item.tag}
+                          </span>
+                        </div>
+                        <p className="text-xs text-on-surface-variant mt-0.5 leading-snug">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isOn}
+                      aria-label={`Toggle ${item.title}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        requestToggle();
+                      }}
+                      className={`shrink-0 w-12 h-7 rounded-full p-0.5 relative transition-colors cursor-pointer ${
+                        isOn ? 'bg-primary-container' : 'bg-slate-300'
+                      }`}
+                    >
+                      <span
+                        className={`block w-6 h-6 rounded-full bg-white shadow-sm transform transition-transform ${
+                          isOn ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Check & Save Games or Websites for This Child */}
+          <ContentCheckerCard defaultChildId={activeChildId} />
+
+          {/* Recent Activity for This Child */}
+          <section className="bg-surface-container-lowest rounded-2xl p-4 md:p-5 shadow-sm border border-surface-container/70 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-on-surface text-[20px]">
+                  history
+                </span>
+                <h3 className="text-sm font-bold text-on-surface">
+                  Recent Safety Checks
+                </h3>
+              </div>
+              <button
+                id="audit-log-link"
+                type="button"
+                onClick={() => navigate('activity', 'push')}
+                className="text-xs text-secondary hover:text-on-surface font-semibold flex items-center gap-0.5 transition-colors cursor-pointer min-h-[38px] px-2"
+              >
+                <span>See All Activity</span>
+                <span className="material-symbols-outlined text-[15px]">chevron_right</span>
+              </button>
+            </div>
+
+            <div className="divide-y divide-surface-container">
+              <div className="py-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-red-50 text-red-700 flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[18px]">block</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-semibold text-on-surface truncate">
+                      Blocked: Discord chat invite
+                    </p>
+                    <p className="text-xs text-on-surface-variant truncate">
+                      Intended for ages 13 and above
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right shrink-0 tabular-nums">
+                  <span className="text-xs font-bold text-red-700">Blocked</span>
+                  <p className="text-[11px] text-on-surface-variant mt-0.5">3:42 PM</p>
+                </div>
+              </div>
+
+              <div className="py-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-semibold text-on-surface truncate">
+                      Allowed: Khan Academy Math
+                    </p>
+                    <p className="text-xs text-on-surface-variant truncate">
+                      Trusted school learning website
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right shrink-0 tabular-nums">
+                  <span className="text-xs font-bold text-emerald-700">Allowed</span>
+                  <p className="text-[11px] text-on-surface-variant mt-0.5">1:15 PM</p>
+                </div>
+              </div>
+
+              <div className="py-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-red-50 text-red-700 flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[18px]">shield_lock</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-semibold text-on-surface truncate">
+                      Blocked: Reddit App download
+                    </p>
+                    <p className="text-xs text-on-surface-variant truncate">
+                      Intended for ages 17 and above
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right shrink-0 tabular-nums">
+                  <span className="text-xs font-bold text-red-700">Blocked</span>
+                  <p className="text-[11px] text-on-surface-variant mt-0.5">10:04 AM</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Lock Child's Device Now */}
+          <section className="pt-1 pb-4">
+            <button
+              id="open-lockdown-modal-btn"
+              type="button"
+              onClick={() => {
+                if (!ensureParentAuthorized()) return;
+                setPendingConfirm({ type: 'toggle-lock', nextLocked: !isChildLocked });
+              }}
+              className={`w-full py-3.5 px-4 min-h-[48px] rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer active:scale-[0.99] ${
+                isChildLocked
+                  ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                  : 'bg-red-50 hover:bg-red-100 border border-red-200 text-red-700'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[19px]">
+                {isChildLocked ? 'lock_open' : 'lock_clock'}
+              </span>
+              <span>
+                {isChildLocked
+                  ? `Unlock ${childFirstName}'s Device`
+                  : `Lock ${childFirstName}'s Device Now`}
+              </span>
+            </button>
+            <p className="text-center text-xs text-on-surface-variant mt-2">
+              Changes take effect right away on {childFirstName}&apos;s device.
+            </p>
+          </section>
+        </div>
+      </main>
+
+      {/* Unified Bottom Sticky Navigation Bar */}
+      <NavigationBar activeTab="profiles" elementType="button" />
+
+      {/* Add Child Modal */}
+      {addChildOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAddChildOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+        >
+          <form
+            onSubmit={handleCreateChild}
+            noValidate
+            className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div>
+                <h3 className="font-display text-base font-bold text-slate-900">
+                  Add a Child Profile
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Set up age-based protection in just a few simple steps
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAddChildOpen(false)}
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            {addChildError && (
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold flex items-start gap-2"
+              >
+                <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">error</span>
+                <span>{addChildError}</span>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Child&apos;s Name *
+                </label>
+                <input
+                  type="text"
+                  value={newChildName}
+                  aria-invalid={Boolean(addChildMissingFields.name)}
+                  onChange={(e) => {
+                    setNewChildName(e.target.value);
+                    setAddChildMissingFields((p) => ({ ...p, name: false }));
+                    if (addChildError) setAddChildError(null);
+                  }}
+                  placeholder="e.g. Noah Jenkins"
+                  className={`w-full h-11 px-3 rounded-xl bg-slate-50 border text-sm focus:outline-none ${
+                    addChildMissingFields.name
+                      ? 'border-red-600 ring-2 ring-red-200'
+                      : 'border-slate-200 focus:ring-2 focus:ring-primary-container'
+                  }`}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                    Age (3–18) *
+                  </label>
+                  <input
+                    type="number"
+                    min={3}
+                    max={18}
+                    value={newChildAge}
+                    aria-invalid={Boolean(addChildMissingFields.age)}
+                    onChange={(e) => {
+                      setNewChildAge(e.target.value);
+                      setAddChildMissingFields((p) => ({ ...p, age: false }));
+                      const ageNum = parseInt(e.target.value, 10);
+                      if (!Number.isNaN(ageNum)) {
+                        if (ageNum <= 9) setNewChildTier('Junior Guard (6–9 yrs)');
+                        else if (ageNum <= 11) setNewChildTier('Pre-Teen Guard (10–11 yrs)');
+                        else if (ageNum <= 14) setNewChildTier('Teen Guard (12–14 yrs)');
+                        else setNewChildTier('Youth Guard (15–17 yrs)');
+                      }
+                      if (addChildError) setAddChildError(null);
+                    }}
+                    className={`w-full h-11 px-3 rounded-xl bg-slate-50 border text-sm focus:outline-none tabular-nums ${
+                      addChildMissingFields.age
+                        ? 'border-red-600 ring-2 ring-red-200'
+                        : 'border-slate-200 focus:ring-2 focus:ring-primary-container'
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                    School Grade
+                  </label>
+                  <input
+                    type="text"
+                    value={newChildGrade}
+                    onChange={(e) => setNewChildGrade(e.target.value)}
+                    placeholder="e.g. 5th Grade"
+                    className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Device They Use *
+                </label>
+                <input
+                  type="text"
+                  value={newChildDevice}
+                  aria-invalid={Boolean(addChildMissingFields.device)}
+                  onChange={(e) => {
+                    setNewChildDevice(e.target.value);
+                    setAddChildMissingFields((p) => ({ ...p, device: false }));
+                    if (addChildError) setAddChildError(null);
+                  }}
+                  placeholder="e.g. Family iPad or Android Phone"
+                  className={`w-full h-11 px-3 rounded-xl bg-slate-50 border text-sm focus:outline-none ${
+                    addChildMissingFields.device
+                      ? 'border-red-600 ring-2 ring-red-200'
+                      : 'border-slate-200 focus:ring-2 focus:ring-primary-container'
+                  }`}
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Safety Level
+                </label>
+                <select
+                  value={newChildTier}
+                  onChange={(e) => setNewChildTier(e.target.value)}
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
+                >
+                  {TIER_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label} — {opt.hint}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1 pb-safe">
+              <button
+                type="button"
+                onClick={() => setAddChildOpen(false)}
+                className="py-2.5 min-h-[44px] rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="py-2.5 min-h-[44px] rounded-xl bg-[#0e1c2f] text-white font-semibold text-xs cursor-pointer"
+              >
+                Create Child Profile
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Link Online Account Modal */}
+      {addAccountOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAddAccountOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+        >
+          <form
+            onSubmit={handleAddAccount}
+            noValidate
+            className="w-full max-w-sm bg-white rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Add a Connected Account</h3>
+                <p className="text-xs text-slate-500">
+                  Keep track of an app or school account for {profile.name}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAddAccountOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            {addAccountError && (
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold flex items-start gap-2"
+              >
+                <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">error</span>
+                <span>{addAccountError}</span>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  App or Website Name *
+                </label>
+                <input
+                  type="text"
+                  value={newPlatform}
+                  aria-invalid={Boolean(addAccountMissing.platform)}
+                  onChange={(e) => {
+                    setNewPlatform(e.target.value);
+                    setAddAccountMissing((p) => ({ ...p, platform: false }));
+                    if (addAccountError) setAddAccountError(null);
+                  }}
+                  placeholder="e.g. Duolingo, Nintendo Switch, Scratch"
+                  className={`w-full h-11 px-3 rounded-xl bg-slate-50 border text-sm focus:outline-none ${
+                    addAccountMissing.platform
+                      ? 'border-red-600 ring-2 ring-red-200'
+                      : 'border-slate-200 focus:ring-2 focus:ring-primary-container'
+                  }`}
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Username or Email *
+                </label>
+                <input
+                  type="text"
+                  value={newHandle}
+                  aria-invalid={Boolean(addAccountMissing.handle)}
+                  onChange={(e) => {
+                    setNewHandle(e.target.value);
+                    setAddAccountMissing((p) => ({ ...p, handle: false }));
+                    if (addAccountError) setAddAccountError(null);
+                  }}
+                  placeholder="e.g. @leo_learns or leo@school.edu"
+                  className={`w-full h-11 px-3 rounded-xl bg-slate-50 border text-sm focus:outline-none ${
+                    addAccountMissing.handle
+                      ? 'border-red-600 ring-2 ring-red-200'
+                      : 'border-slate-200 focus:ring-2 focus:ring-primary-container'
+                  }`}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">Type</label>
+                  <select
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value)}
+                    className="w-full h-11 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none"
+                  >
+                    <option value="Education">Learning</option>
+                    <option value="School">School</option>
+                    <option value="Gaming">Games</option>
+                    <option value="Media">Videos &amp; Music</option>
+                    <option value="Social (13+)">Social (Ages 13+)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                    Access Rule
+                  </label>
+                  <select
+                    value={newStatus}
+                    onChange={(e) =>
+                      setNewStatus(e.target.value as LinkedOnlineAccount['status'])
+                    }
+                    className="w-full h-11 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none"
+                  >
+                    <option value="Verified">Trusted (Allowed)</option>
+                    <option value="Monitored">Watched (With Limits)</option>
+                    <option value="Restricted">Blocked</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1 pb-safe">
+              <button
+                type="button"
+                onClick={() => setAddAccountOpen(false)}
+                className="py-2.5 min-h-[44px] rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="py-2.5 min-h-[44px] rounded-xl bg-[#0e1c2f] text-white font-semibold text-xs cursor-pointer"
+              >
+                Save Account
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Plain-Language Policy Modal */}
+      {policyModalOpen && (
+        <div
+          id="policy-modal"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPolicyModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm bg-white rounded-2xl p-5 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[20px]">policy</span>
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 leading-tight">
+                    What AgeGuard Blocks for {childFirstName}
+                  </h3>
+                  <p className="text-xs text-slate-500">{profile.tier}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close policy modal"
+                onClick={() => setPolicyModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <div className="py-3.5 space-y-3 text-xs text-slate-700 leading-relaxed">
+              <div className="flex items-start gap-2">
+                <span className="material-symbols-outlined text-teal-600 text-[18px] shrink-0 mt-0.5">
+                  check_circle
+                </span>
+                <span>
+                  <strong>Social Media:</strong> Apps meant for older teens (ages 13+ or 16+)
+                  require your approval before opening.
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="material-symbols-outlined text-teal-600 text-[18px] shrink-0 mt-0.5">
+                  check_circle
+                </span>
+                <span>
+                  <strong>Purchases:</strong> Game coins, subscriptions, and store purchases cannot
+                  go through without your permission.
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="material-symbols-outlined text-teal-600 text-[18px] shrink-0 mt-0.5">
+                  check_circle
+                </span>
+                <span>
+                  <strong>Websites &amp; AI:</strong> Adult websites and unfiltered AI chat sites are
+                  blocked automatically.
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPolicyModalOpen(false)}
+              className="w-full py-2.5 min-h-[44px] rounded-xl bg-[#0e1c2f] hover:bg-slate-900 text-white font-semibold text-xs transition-all cursor-pointer"
+            >
+              Got It
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Fine-Tune Limits Modal */}
+      {fineTuneModalOpen && (
+        <div
+          id="finetune-modal"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFineTuneModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex flex-col justify-end sm:items-center sm:justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm bg-white rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl">
+            <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto -mt-1 mb-3 sm:hidden" />
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Set Daily Screen Time Limits</h3>
+                <p className="text-xs text-slate-500">
+                  Choose how long {childFirstName} can spend each day
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close fine-tune modal"
+                onClick={() => setFineTuneModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <div className="py-4 space-y-4">
+              {(
+                [
+                  { key: 'social', label: 'Social & Messaging Apps', max: 180 },
+                  { key: 'games', label: 'Games & Entertainment', max: 240 },
+                  { key: 'web', label: 'Web Browsing', max: 180 },
+                ] as const
+              ).map((item) => {
+                const val = draftLimits[item.key];
+                return (
+                  <div key={item.key} className="space-y-1.5">
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="font-semibold text-slate-700">{item.label}</span>
+                      <span className="font-bold text-blue-700 tabular-nums">
+                        {formatTimeLabel(val)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        aria-label={`Decrease ${item.label}`}
+                        onClick={() =>
+                          setDraftLimits((prev) => ({
+                            ...prev,
+                            [item.key]: Math.max(0, prev[item.key] - 15),
+                          }))
+                        }
+                        className="w-10 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-base flex items-center justify-center cursor-pointer"
+                      >
+                        -
+                      </button>
+                      <input
+                        type="range"
+                        min={0}
+                        max={item.max}
+                        step={15}
+                        value={val}
+                        onChange={(e) =>
+                          setDraftLimits((prev) => ({
+                            ...prev,
+                            [item.key]: parseInt(e.target.value, 10),
+                          }))
+                        }
+                        className="w-full accent-[#0e1c2f] h-2 bg-slate-100 rounded-lg cursor-pointer"
+                      />
+                      <button
+                        type="button"
+                        aria-label={`Increase ${item.label}`}
+                        onClick={() =>
+                          setDraftLimits((prev) => ({
+                            ...prev,
+                            [item.key]: Math.min(item.max, prev[item.key] + 15),
+                          }))
+                        }
+                        className="w-10 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-base flex items-center justify-center cursor-pointer"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-2 pb-safe">
+              <button
+                type="button"
+                onClick={() => setFineTuneModalOpen(false)}
+                className="py-2.5 min-h-[44px] px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setPendingConfirm({ type: 'save-limits', nextLimits: draftLimits })
+                }
+                className="py-2.5 min-h-[44px] px-4 rounded-xl bg-[#0e1c2f] hover:bg-slate-900 text-white font-semibold text-xs transition-all shadow-sm cursor-pointer"
+              >
+                Save Limits
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Unified Confirmation Dialog for Child Profile, Age Restrictions, Accounts & Lock */}
+      <ConfirmDialog
+        isOpen={Boolean(pendingConfirm)}
+        title={
+          pendingConfirm?.type === 'delete-child'
+            ? 'Are you sure?'
+            : pendingConfirm?.type === 'save-edit'
+            ? `Save changes to ${childFirstName}'s profile?`
+            : pendingConfirm?.type === 'toggle-guardrail'
+            ? pendingConfirm.nextVal
+              ? `Turn On ${pendingConfirm.title}?`
+              : `Turn Off ${pendingConfirm.title}?`
+            : pendingConfirm?.type === 'save-limits'
+            ? `Save New Screen Time Limits for ${childFirstName}?`
+            : pendingConfirm?.type === 'remove-account'
+            ? 'Remove Connected Account?'
+            : pendingConfirm?.type === 'toggle-lock'
+            ? pendingConfirm.nextLocked
+              ? `Lock ${childFirstName}'s Device Right Now?`
+              : `Unlock ${childFirstName}'s Device?`
+            : 'Confirm Action'
+        }
+        message={
+          pendingConfirm?.type === 'delete-child'
+            ? "Are you sure you want to delete this child's profile? This action will remove the associated profile information and settings."
+            : pendingConfirm?.type === 'save-edit'
+            ? `Your changes to ${draftName.trim()}'s age, grade, device, or safety level will take effect right away.`
+            : pendingConfirm?.type === 'toggle-guardrail'
+            ? pendingConfirm.nextVal
+              ? `Turn on "${pendingConfirm.title}" to add extra protection for ${childFirstName}.`
+              : `If you turn off "${pendingConfirm.title}", ${childFirstName} will no longer be blocked from those apps or sites.`
+            : pendingConfirm?.type === 'save-limits'
+            ? `Apply the new daily screen time limits to ${childFirstName}'s ${profile.device}.`
+            : pendingConfirm?.type === 'remove-account'
+            ? `Are you sure you want to remove "${pendingConfirm.account.platform}" from ${childFirstName}'s connected accounts?`
+            : pendingConfirm?.type === 'toggle-lock'
+            ? pendingConfirm.nextLocked
+              ? `This will pause all apps, websites, and games on ${childFirstName}'s ${profile.device} until you unlock it again.`
+              : `${childFirstName} will be able to use ${profile.device} again under their normal age limits.`
+            : ''
+        }
+        confirmLabel={
+          pendingConfirm?.type === 'delete-child'
+            ? 'Delete'
+            : pendingConfirm?.type === 'remove-account'
+            ? 'Remove'
+            : pendingConfirm?.type === 'toggle-lock'
+            ? pendingConfirm.nextLocked
+              ? 'Yes, Lock Device'
+              : 'Yes, Unlock Device'
+            : pendingConfirm?.type === 'toggle-guardrail' && !pendingConfirm.nextVal
+            ? 'Turn Off Rule'
+            : 'Save Changes'
+        }
+        destructive={
+          pendingConfirm?.type === 'delete-child' ||
+          pendingConfirm?.type === 'remove-account' ||
+          (pendingConfirm?.type === 'toggle-lock' && pendingConfirm.nextLocked) ||
+          (pendingConfirm?.type === 'toggle-guardrail' && !pendingConfirm.nextVal)
+        }
+        onConfirm={executePendingConfirm}
+        onCancel={() => setPendingConfirm(null)}
+      />
+    </div>
+  );
+};
