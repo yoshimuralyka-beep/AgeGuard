@@ -1,0 +1,6 @@
+{
+  "name": "AgeGuard",
+  "description": "Family digital safety, biometric age-verification, and parental supervisory control console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
