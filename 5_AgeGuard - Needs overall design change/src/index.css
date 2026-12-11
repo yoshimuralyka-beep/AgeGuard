@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-error: #C65B5B;
+  --color-on-background: #293746;
+  --color-on-secondary-container: #1F6E61;
+  --color-tertiary-fixed: #DDF2EE;
+  --color-on-secondary-fixed: #23466D;
+  --color-on-tertiary-fixed: #123B34;
+  --color-primary: #23466D;
+  --color-surface-tint: #23466D;
+  --color-inverse-primary: #B0C4D9;
+  --color-on-surface: #293746;
+  --color-on-error-container: #8E3333;
+  --color-on-tertiary-container: #1F6E61;
+  --color-on-primary: #FFFFFF;
+  --color-on-surface-variant: #5B6978;
+  --color-on-tertiary-fixed-variant: #1F6E61;
+  --color-secondary-fixed-dim: #A6C3DC;
+  --color-secondary: #23466D;
+  --color-on-secondary: #FFFFFF;
+  --color-inverse-surface: #1A3554;
+  --color-primary-fixed: #DCE7F3;
+  --color-on-primary-container: #D6E3F0;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-on-secondary-fixed-variant: #23466D;
+  --color-surface-container-high: #DCE4EE;
+  --color-surface-container-low: #EFF4F9;
+  --color-surface-variant: #E5EAF0;
+  --color-surface-container-highest: #D1DCE9;
+  --color-surface-container: #E5EAF0;
+  --color-tertiary: #70B7AA;
+  --color-error-container: #FCEEEE;
+  --color-tertiary-container: #123B34;
+  --color-on-error: #FFFFFF;
+  --color-surface: #F7F9FC;
+  --color-background: #F7F9FC;
+  --color-primary-container: #23466D;
+  --color-inverse-on-surface: #EFF4F9;
+  --color-tertiary-fixed-dim: #70B7AA;
+  --color-on-primary-fixed-variant: #23466D;
+  --color-outline-variant: #E5EAF0;
+  --color-surface-dim: #D8E1EC;
+  --color-outline: #788695;
+  --color-on-tertiary: #FFFFFF;
+  --color-surface-bright: #F7F9FC;
+  --color-primary-fixed-dim: #B0C4D9;
+  --color-secondary-fixed: #DCE7F3;
+  --color-secondary-container: #DDF2EE;
+  --color-on-primary-fixed: #23466D;
+
+  --color-brand-navy: #23466D;
+  --color-brand-teal: #70B7AA;
+  --color-brand-success: #36866B;
+  --color-brand-warning: #C58A35;
+  --color-brand-error: #C65B5B;
+
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overscroll-behavior: none;
+    background-color: #F7F9FC;
+    color: #293746;
+    font-family: "DM Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Plus Jakarta Sans", sans-serif;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
