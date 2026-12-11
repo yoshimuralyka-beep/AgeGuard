@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+@theme {
+  /* Core Modern Pink Claymorphism Palette */
+  --color-primary: #D82676;
+  --color-primary-container: #FFE0EC;
+  --color-surface-tint: #FFB3D1;
+  --color-inverse-surface: #D82676;
+  --color-inverse-primary: #FFE0EC;
+  --color-on-primary: #FFFFFF;
+  --color-on-primary-container: #2E1622;
+  --color-primary-fixed: #FFE6F0;
+  --color-primary-fixed-dim: #FFB3D1;
+  --color-on-primary-fixed: #2E1622;
+  --color-on-primary-fixed-variant: #2E1622;
+
+  /* Luminous Petal Blush & Blossom Pink Surfaces */
+  --color-background: #FFF4F8;
+  --color-surface: #FFF4F8;
+  --color-surface-bright: #FFFFFF;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #FFF0F6;
+  --color-surface-variant: #FFE0EC;
+  --color-surface-container: #FFE0EC;
+  --color-surface-container-high: #FFD2E4;
+  --color-surface-container-highest: #FFB3D1;
+  --color-surface-dim: #FBC7DC;
+  --color-inverse-on-surface: #FFFFFF;
+
+  /* Deep Berry-Cocoa Ink & Sakura Clay Borders */
+  --color-on-background: #2E1622;
+  --color-on-surface: #2E1622;
+  --color-on-surface-variant: #755364;
+  --color-outline: #F472A8;
+  --color-outline-variant: #F7BFD4;
+
+  /* Sakura Pink & Blossom Clay Accents */
+  --color-secondary: #FFB3D1;
+  --color-on-secondary: #2E1622;
+  --color-secondary-container: #FFE0EC;
+  --color-on-secondary-container: #2E1622;
+  --color-secondary-fixed: #FFE6F0;
+  --color-secondary-fixed-dim: #FFB3D1;
+  --color-on-secondary-fixed: #2E1622;
+  --color-on-secondary-fixed-variant: #C21E64;
+
+  --color-tertiary: #FFB3D1;
+  --color-on-tertiary: #2E1622;
+  --color-tertiary-container: #FFE0EC;
+  --color-on-tertiary-container: #2E1622;
+  --color-tertiary-fixed: #FFF0F6;
+  --color-tertiary-fixed-dim: #FFB3D1;
+  --color-on-tertiary-fixed: #2E1622;
+  --color-on-tertiary-fixed-variant: #C21E64;
+
+  /* Semantic Statuses Strictly Inside the Modern Pink System */
+  --color-error: #C21E64;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFE6F0;
+  --color-on-error-container: #A61244;
+
+  /* Named Pink Claymorphism + Matching Lilac Accent Tokens */
+  --color-brand-blush: #FFF4F8;
+  --color-brand-peach: #FFE0EC;
+  --color-brand-rose: #FFB3D1;
+  --color-brand-rose-soft: #FFE6F0;
+  --color-brand-rose-deep: #C21E64;
+  --color-brand-berry: #D82676;
+  --color-brand-accent: #7048E8;
+  --color-brand-accent-ink: #5832C9;
+  --color-brand-accent-soft: #EFEAFF;
+  --color-brand-accent-clay: #D8CDFF;
+  --color-brand-accent-border: #C6B7FC;
+  --color-brand-charcoal: #2E1622;
+  --color-brand-charcoal-deep: #471A31;
+  --color-brand-muted: #755364;
+  --color-brand-success: #7048E8;
+  --color-brand-warning: #C21E64;
+  --color-brand-error: #B8184B;
+
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overscroll-behavior: none;
+    background-color: #FFF4F8;
+    color: #2E1622;
+    font-family: "DM Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Plus Jakarta Sans", sans-serif;
+  }
+
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    line-height: 1;
+    vertical-align: middle;
+  }
+}
+
+/* Modern Pink Claymorphism Tactile Surface Utilities */
+.clay-card {
+  background-color: #FFFFFF;
+  border: 1.5px solid #FFFFFF;
+  border-bottom: 3.5px solid #F7BDD3;
+  box-shadow:
+    0 12px 26px -6px rgba(216, 38, 118, 0.12),
+    0 4px 10px -2px rgba(244, 114, 168, 0.16),
+    inset 0 2px 5px rgba(255, 255, 255, 0.96),
+    inset 0 -4px 8px rgba(249, 168, 212, 0.22);
+}
+
+.clay-peach {
+  background-color: #FFE0EC;
+  border: 1.5px solid #FFF9FB;
+  border-bottom: 3.5px solid #F29EC0;
+  box-shadow:
+    0 10px 22px -6px rgba(216, 38, 118, 0.14),
+    inset 0 2px 5px rgba(255, 255, 255, 0.9),
+    inset 0 -4px 8px rgba(244, 114, 168, 0.26);
+}
+
+.clay-rose {
+  background-color: #FFB3D1;
+  border: 1.5px solid #FFEBF3;
+  border-bottom: 3.5px solid #E278A3;
+  box-shadow:
+    0 8px 18px -5px rgba(216, 38, 118, 0.2),
+    inset 0 2px 4px rgba(255, 245, 250, 0.8),
+    inset 0 -4px 7px rgba(216, 38, 118, 0.22);
+}
+
+/* Matching Lilac-Periwinkle Soft Clay Accent */
+.clay-accent {
+  background-color: #EFEAFF;
+  color: #2E1622;
+  border: 1.5px solid #FFFFFF;
+  border-bottom: 3.5px solid #C6B7FC;
+  box-shadow:
+    0 10px 22px -6px rgba(112, 72, 232, 0.15),
+    inset 0 2px 5px rgba(255, 255, 255, 0.92),
+    inset 0 -4px 8px rgba(173, 152, 252, 0.26);
+}
+
+.clay-accent-solid {
+  background: linear-gradient(180deg, #8A65F5 0%, #6D44E5 100%);
+  background-color: #7048E8;
+  color: #FFFFFF;
+  border-top: 1.5px solid #C4B0FF;
+  border-bottom: 3.5px solid #4B28B5;
+  box-shadow:
+    0 10px 22px -6px rgba(112, 72, 232, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.32),
+    inset 0 -4px 8px rgba(59, 30, 148, 0.28);
+}
+
+/* Primary Berry Pink Clay Surface & CTA */
+.clay-charcoal {
+  background: linear-gradient(180deg, #E23280 0%, #C21E64 100%);
+  background-color: #C8226B;
+  color: #FFFFFF;
+  border-top: 1.5px solid #FF8BC0;
+  border-bottom: 3.5px solid #94114A;
+  box-shadow:
+    0 12px 24px -6px rgba(200, 34, 107, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.34),
+    inset 0 -4px 8px rgba(136, 15, 69, 0.28);
+}
+
+.clay-subtle {
+  background-color: #FFF0F6;
+  border: 1.5px solid #FFFFFF;
+  border-bottom: 2.5px solid #F7BFD4;
+  box-shadow:
+    0 4px 12px -4px rgba(216, 38, 118, 0.1),
+    inset 0 1px 3px rgba(255, 255, 255, 0.92);
+}
+
+.clay-input {
+  background-color: #FFF0F6;
+  border: 1.5px solid #F5B5CE;
+  box-shadow:
+    inset 0 2px 5px rgba(216, 38, 118, 0.09),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.clay-pill {
+  border-radius: 9999px;
+  box-shadow:
+    0 4px 10px -2px rgba(216, 38, 118, 0.14),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.9);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
