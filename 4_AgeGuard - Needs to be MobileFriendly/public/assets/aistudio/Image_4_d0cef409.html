@@ -1,0 +1,737 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "error": "#ba1a1a", "on-background": "#0d1c2f", "on-secondary-container": "#3b5a7f", "tertiary-fixed": "#89f5e7", "on-secondary-fixed": "#001c38", "on-tertiary-fixed": "#00201d", "primary": "#000000", "surface-tint": "#525f75", "inverse-primary": "#bac7e1", "on-surface": "#0d1c2f", "on-error-container": "#93000a", "on-tertiary-container": "#0c9488", "on-primary": "#ffffff", "on-surface-variant": "#44474c", "on-tertiary-fixed-variant": "#005049", "secondary-fixed-dim": "#aac9f4", "secondary": "#426086", "on-secondary": "#ffffff", "inverse-surface": "#233144", "primary-fixed": "#d6e3fe", "on-primary-container": "#77849c", "surface-container-lowest": "#ffffff", "on-secondary-fixed-variant": "#29486d", "surface-container-high": "#dde9ff", "surface-container-low": "#eff4ff", "surface-variant": "#d5e3fd", "surface-container-highest": "#d5e3fd", "surface-container": "#e6eeff", "tertiary": "#000000", "error-container": "#ffdad6", "tertiary-container": "#00201d", "on-error": "#ffffff", "surface": "#f8f9ff", "background": "#f8f9ff", "primary-container": "#0e1c2f", "inverse-on-surface": "#ebf1ff", "tertiary-fixed-dim": "#6bd8cb", "on-primary-fixed-variant": "#3a475c", "outline-variant": "#c5c6cd", "surface-dim": "#ccdbf4", "outline": "#75777d", "on-tertiary": "#ffffff", "surface-bright": "#f8f9ff", "primary-fixed-dim": "#bac7e1", "secondary-fixed": "#d3e4ff", "secondary-container": "#b3d1fd", "on-primary-fixed": "#0e1c2f" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-2xl": "2rem", "space-md": "0.75rem", "space-xl": "1.5rem", "gutter-mobile": "1rem", "space-2xs": "0.125rem", "space-lg": "1.25rem", "margin-desktop": "2rem", "gutter-desktop": "1.5rem", "margin-mobile": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-base": "1rem", "space-3xl": "3rem" }, fontFamily: { "headline-lg-mobile": ["Inter"], "display": ["Inter"], "label-sm": ["Inter"], "body-md": ["Inter"], "label-lg": ["Inter"], "body-sm": ["Inter"], "headline-lg": ["Inter"], "headline-sm": ["Inter"], "headline-md": ["Inter"], "label-md": ["Inter"], "body-lg": ["Inter"] }, fontSize: { "headline-lg-mobile": ["26px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }], "display": ["40px", { lineHeight: "48px", letterSpacing: "-0.03em", fontWeight: "700" }], "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }], "label-lg": ["14px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "600" }], "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.005em", fontWeight: "400" }], "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.025em", fontWeight: "700" }], "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600" }], "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "600" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }], "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "-0.005em", fontWeight: "400" }] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;font-family:'Inter',sans-serif;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-background font-body-md text-body-md text-on-surface flex flex-col h-screen overflow-hidden"><header class="top-0 w-full bg-primary-container/95 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.08)] sticky z-40"><div class="h-16 px-gutter-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="AgeGuard Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XUNigC1EC2oT_yyZRcSTpl_BiCVo83V0Ly0RJGIPcjsOQn45t_2ZKizOzHVGQEGjeug0CFyZTfRqL8z60DfCFeYzgXfa_nCbzqXzCnvOeYj_5neRnhnYIPRkWm8PqX7PfDn7qRVUlCoVlTXd-vCxmT2snCWiULmBFP5oiXh1zD9Z_Z1fczahMQUFD-zZhhGc7cVuRt21Q1-MSPoCX62GFy7w2TdaMrjVIiLbqCeKq0nxEm_C8J9GwNuQ"><span class="font-label-lg text-label-lg tracking-tight text-on-primary">AgeGuard</span><span class="px-space-xs py-0.5 rounded-full bg-secondary-container/20 text-tertiary-fixed-dim font-label-sm text-label-sm tracking-widest uppercase">Protected</span></div><div class="flex items-center gap-space-md"><span class="font-headline-sm text-headline-sm text-on-primary hidden">Activity</span><button class="relative w-11 h-11 flex items-center justify-center rounded-full text-on-primary/80 hover:text-on-primary active:bg-white/10" id="header-notif-btn" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-on-tertiary-container ring-2 ring-primary-container"></span></button><div class="flex items-center gap-space-xs pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-white/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwNSWz7Zrp81yudl0VLc3f-8cusDg3B4-3j9TsFERhicB_BeHj0eJjL_YxtPDj2etABGrz5TavWfsx7dkaAvT2D3s1BoN9IBK2XcMUBt8V88jPGOZH_uRYOBtOTHs9W-qHhnwcmDoNp_6DiHUyBoEevOyPA1vuqDTalIrBQczKt_4PvQAzqRhP48Fg1uPpJvY4nZAoqU1b_xHOiJQ0EAP-et4dfdZcZBXKvpq_XfEbso5OPy9X5SNj"><span class="font-label-sm text-label-sm text-on-primary hidden sm:inline">Sarah</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full bg-surface pb-28 overflow-y-auto scroll-smooth"><div class="flex flex-col w-full">
+<!-- Subtle Ambient Glow Canvas Element -->
+<div class="relative w-full px-gutter-mobile pt-space-lg pb-space-2xl">
+<!-- Top Summary & Telemetry Title -->
+<div class="flex flex-col mb-space-base">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container animate-pulse"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-on-tertiary-container">Live Telemetry Feed</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sync: 12s ago</span>
+</div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mt-space-2xs tracking-tight">Activity Log</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Real-time verification telemetry &amp; device compliance audit.</p>
+</div>
+<!-- Interactive Filter & Segment Block -->
+<div class="flex flex-col gap-space-sm mb-space-xl">
+<!-- Child Switcher Carousel -->
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-0.5" id="child-filter">
+<button class="child-btn active flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-primary-container text-on-primary shadow-sm transition-all active:scale-95 shrink-0" data-filter="all" type="button">
+<span class="material-symbols-outlined text-[16px]">groups</span>
+<span class="font-label-md text-label-md">All Profiles</span>
+<span class="px-1.5 py-0.2 rounded-full bg-white/20 font-label-sm text-label-sm" id="badge-all-count">22</span>
+</button>
+<button class="child-btn flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-surface-container-high text-on-surface hover:bg-secondary-container/50 transition-all active:scale-95 shrink-0" data-filter="Leo" type="button">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="Portrait avatar icon of a young playful 10-year-old boy named Leo smiling against a soft blue studio background with clear natural soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXBQMk1-z1wqx9pL5QNQIgaFB1_9C1d9vRQ5muiH6uVqnXOYLGnaEWymo0qMzdeJF5yJPY0k8ZDDWwRpNvpwVx17PyTcQ6mmoP6I9cU3cO8T6e9fNKYQYoNQ4XyooV13wncoZ-dpA2W4j6Gjh-xxYdhU9JuJf_0MzO1u_PyflKMoCKFn43o27_hsMNrPIyJ_zgbcCMofUZSgWwWO_s3RoTitcqKnaoFdJL2dwLotIaQiPzyLT_KhTO">
+<span class="font-label-md text-label-md">Leo (10)</span>
+<span class="w-2 h-2 rounded-full bg-error"></span>
+</button>
+<button class="child-btn flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-surface-container-high text-on-surface hover:bg-secondary-container/50 transition-all active:scale-95 shrink-0" data-filter="Maya" type="button">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="Portrait avatar icon of an observant 7-year-old girl named Maya with warm ambient room lighting and cheerful focused expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtmp94773f6li8JsCPWdkA0pXaNpcPypUBMc_Kyuuj32hb26nPmy90_1hYfKT3XZhXO-6oTDYwZjj429hhlJE1YG6qCS1uPcGrJff7kl1rTK_-ZyGVMi4P3Urc_wLOH2FbYJv0wtQ5jctG22VvX9MYjHFSMgvTH3GnTcYOQxYrYaPF9iNLrdSvGHmyWWpTolNQe0ASJW0rIDLPPH5OGkzVPpa2qWyg7N8HdYTwy_DLk6npZgoN211X">
+<span class="font-label-md text-label-md">Maya (7)</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</button>
+</div>
+<!-- Quick Metrics Ribbon (Tonal Layered Card) -->
+<div class="grid grid-cols-3 gap-space-xs p-space-sm bg-surface-container-lowest rounded-xl shadow-sm">
+<div class="flex flex-col items-center justify-center p-space-xs rounded-lg bg-surface-container-low text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Blocked</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-headline-sm text-headline-sm text-error" id="metric-blocked-count">3</span>
+</div>
+</div>
+<div class="flex flex-col items-center justify-center p-space-xs rounded-lg bg-surface-container-low text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Allowed</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface" id="metric-allowed-count">18</span>
+</div>
+</div>
+<div class="flex flex-col items-center justify-center p-space-xs rounded-lg bg-surface-container-low text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Pending</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-headline-sm text-headline-sm text-secondary" id="metric-pending-count">1</span>
+</div>
+</div>
+</div>
+<!-- Filter Controls: Date Pill & Status Tags -->
+<div class="flex items-center justify-between gap-space-xs pt-space-2xs relative">
+<!-- Date Selector Button & Dropdown Container -->
+<div class="relative shrink-0" id="date-dropdown-container">
+<button aria-expanded="false" aria-haspopup="true" class="flex items-center gap-space-xs px-space-md py-1.5 bg-surface-container rounded-lg text-on-surface hover:bg-surface-variant transition-colors shrink-0 shadow-sm" id="date-picker-trigger" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">calendar_today</span>
+<span class="font-label-md text-label-md" id="date-label">Today, Oct 24</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant transition-transform duration-200" id="date-chevron">expand_more</span>
+</button>
+<!-- Popover Dropdown Menu -->
+<div class="hidden absolute left-0 mt-1.5 w-48 bg-surface-container-lowest rounded-xl shadow-xl border border-surface-container-highest/60 py-1.5 z-30 transition-all transform origin-top-left" id="date-dropdown-menu">
+<button class="date-option w-full text-left px-space-md py-2 flex items-center justify-between font-label-md text-label-md hover:bg-surface-container-high transition-colors text-primary font-semibold" data-value="Today, Oct 24" type="button">
+<span class="">Today, Oct 24</span>
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container check-icon">check</span>
+</button>
+<button class="date-option w-full text-left px-space-md py-2 flex items-center justify-between font-label-md text-label-md hover:bg-surface-container-high transition-colors text-on-surface" data-value="Yesterday, Oct 23" type="button">
+<span class="">Yesterday, Oct 23</span>
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container check-icon hidden">check</span>
+</button>
+<button class="date-option w-full text-left px-space-md py-2 flex items-center justify-between font-label-md text-label-md hover:bg-surface-container-high transition-colors text-on-surface" data-value="Past 7 Days" type="button">
+<span class="">Past 7 Days</span>
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container check-icon hidden">check</span>
+</button>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<button class="date-option w-full text-left px-space-md py-2 flex items-center justify-between font-label-md text-label-md hover:bg-surface-container-high transition-colors text-on-surface" data-value="Custom Range" type="button">
+<span class="">Custom Range</span>
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container check-icon hidden">check</span>
+</button>
+</div>
+</div>
+<!-- Status Filter Scroller -->
+<div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5" id="status-filter">
+<button class="status-btn active px-space-sm py-1 rounded-md bg-secondary text-on-secondary font-label-sm text-label-sm shrink-0 shadow-sm transition-colors" data-status="all" type="button">All</button>
+<button class="status-btn px-space-sm py-1 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm shrink-0 hover:opacity-90 transition-colors" data-status="blocked" type="button">Blocked</button>
+<button class="status-btn px-space-sm py-1 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm shrink-0 hover:opacity-90 transition-colors" data-status="allowed" type="button">Allowed</button>
+<button class="status-btn px-space-sm py-1 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm shrink-0 hover:opacity-90 transition-colors" data-status="pending" type="button">Pending</button>
+</div>
+</div>
+</div>
+<!-- Timeline Spine & Events Container -->
+<div class="relative flex flex-col gap-space-md" id="timeline-feed">
+<!-- Architectural Track line (Subtle tonal divider) -->
+<div class="absolute left-6 top-4 bottom-4 w-0.5 bg-surface-container-highest pointer-events-none"></div>
+<!-- Item 1: Roblox (Allowed) -->
+<div class="timeline-item relative flex gap-space-md bg-surface-container-lowest p-space-base rounded-xl shadow-sm transition-all hover:shadow-md" data-child="Leo" data-status="allowed">
+<!-- Node Dot & Category Icon -->
+<div class="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-high text-on-tertiary-container shrink-0 mt-0.5 shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">sports_esports</span>
+<span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-on-tertiary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[10px]">check</span>
+</span>
+</div>
+<!-- Event Body -->
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Roblox</span>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Gaming</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Leo</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">16:40</span>
+</div>
+<div class="mt-space-sm flex items-center justify-between pt-space-xs">
+<div class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container text-on-tertiary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+<span class="font-label-sm text-label-sm font-semibold">Verified Safe</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Session: 45m</span>
+</div>
+</div>
+</div>
+<!-- Item 2: Discord Web Invite (Blocked) -->
+<div class="timeline-item relative flex gap-space-md bg-surface-container-lowest p-space-base rounded-xl shadow-sm transition-all hover:shadow-md" data-child="Leo" data-status="blocked">
+<div class="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-error-container text-error shrink-0 mt-0.5 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">forum</span>
+<span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-error flex items-center justify-center text-on-error">
+<span class="material-symbols-outlined text-[10px]">block</span>
+</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Discord Web Invite</span>
+</div>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Social Media (13+)</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Leo</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">15:42</span>
+</div>
+<!-- Alert Context Callout -->
+<div class="mt-space-sm p-space-xs rounded-lg bg-error-container/40 flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-error text-[18px] shrink-0 mt-0.5">gpp_maybe</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-error font-semibold">Triggered Age-Gate Filter</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Child device set to strict Under-13 privacy policy. Domain access revoked automatically.</span>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-error font-semibold uppercase tracking-wider">Access Blocked</span>
+<button class="rule-trigger text-on-secondary-container font-label-sm text-label-sm hover:underline cursor-pointer" data-modal="rule-modal" type="button">View Rule</button>
+</div>
+</div>
+</div>
+<!-- Item 3: YouTube Kids Channel (Pending Approval) -->
+<div class="timeline-item relative flex gap-space-md bg-surface-container-lowest p-space-base rounded-xl shadow-sm transition-all hover:shadow-md" data-child="Maya" data-status="pending" id="pending-card-maya">
+<div class="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container shrink-0 mt-0.5 shadow-sm" id="pending-icon-node">
+<span class="material-symbols-outlined text-[20px]" id="pending-main-icon">smart_display</span>
+<span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-secondary flex items-center justify-center text-on-secondary" id="pending-sub-icon">
+<span class="material-symbols-outlined text-[10px]">hourglass_top</span>
+</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Art &amp; Craft Studio Channel</span>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Streaming Media</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Maya</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">14:15</span>
+</div>
+<!-- Pending Action Area -->
+<div class="mt-space-sm p-space-sm rounded-lg bg-surface-container flex flex-col gap-space-xs transition-all" id="pending-action-box">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[16px]">pending_actions</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Permission Requested</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Expires in 2h</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">Maya asked to unblock external video playlist: "Origami Safari Tutorials".</p>
+<div class="flex items-center gap-space-xs mt-space-2xs">
+<button class="flex-1 py-1.5 px-space-sm rounded-md bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center gap-1 shadow-sm active:scale-95 transition-transform" id="btn-review-allow" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                Review &amp; Allow
+              </button>
+<button class="px-space-sm py-1.5 rounded-md bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-variant active:scale-95 transition-transform" id="btn-decline" type="button">
+                Decline
+              </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Item 4: Khan Academy (Allowed) -->
+<div class="timeline-item relative flex gap-space-md bg-surface-container-lowest p-space-base rounded-xl shadow-sm transition-all hover:shadow-md" data-child="Maya" data-status="allowed">
+<div class="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-high text-on-tertiary-container shrink-0 mt-0.5 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">school</span>
+<span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-on-tertiary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[10px]">check</span>
+</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Khan Academy</span>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Education &amp; STEM</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Maya</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">12:04</span>
+</div>
+<div class="mt-space-sm flex items-center justify-between">
+<div class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container text-on-tertiary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+<span class="font-label-sm text-label-sm font-semibold">Age Certified (Under 8)</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Curriculum Active</span>
+</div>
+</div>
+</div>
+<!-- Item 5: Unknown APK Download (Blocked / Tamper Lock) -->
+<div class="timeline-item relative flex gap-space-md bg-surface-container-lowest p-space-base rounded-xl shadow-sm transition-all hover:shadow-md" data-child="Leo" data-status="blocked">
+<div class="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-error-container text-error shrink-0 mt-0.5 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">security</span>
+<span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-error flex items-center justify-center text-on-error">
+<span class="material-symbols-outlined text-[10px]">priority_high</span>
+</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Unknown APK Package</span>
+</div>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">System Security Check</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Leo</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">10:30</span>
+</div>
+<div class="mt-space-sm p-space-xs rounded-lg bg-error-container/40 flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-error text-[18px] shrink-0 mt-0.5">shield_lock</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-error font-semibold">Tamper Lock Prevented Installation</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Direct sideload blocked by hardware attestation profile. Device status stable.</span>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-error font-semibold uppercase tracking-wider">Device Isolated</span>
+<button class="diag-trigger text-on-secondary-container font-label-sm text-label-sm hover:underline cursor-pointer" data-modal="diag-modal" type="button">Diagnostics</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Empty State (Hidden dynamically when filters have results) -->
+<div class="hidden flex-col items-center justify-center p-space-2xl text-center bg-surface-container-lowest rounded-xl shadow-sm mt-space-base" id="timeline-empty">
+<div class="w-14 h-14 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant mb-space-sm">
+<span class="material-symbols-outlined text-[32px]">manage_search</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface">No Activity Found</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 max-w-[240px]">No security events or check-ins match the selected filters for this time window.</p>
+<button class="mt-space-md px-space-md py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-on-surface hover:bg-surface-variant" id="reset-filters" type="button">
+        Reset Filters
+      </button>
+</div>
+</div>
+<!-- Floating Sticky Action Button (Export Audit CSV) -->
+<div class="fixed bottom-20 right-4 z-40">
+<button class="flex items-center gap-space-xs px-space-md py-3 rounded-full bg-primary-container text-on-primary shadow-xl hover:bg-inverse-surface active:scale-95 transition-all" id="export-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" id="export-icon">download</span>
+<span class="font-label-md text-label-md tracking-tight pr-1" id="export-label">Export CSV</span>
+</button>
+</div>
+<!-- Modal / Bottom Sheet: View Rule -->
+<div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-primary-container/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200" id="rule-modal">
+<div class="w-full sm:max-w-md bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl shadow-2xl p-space-lg flex flex-col gap-space-md max-h-[85vh] overflow-y-auto transform translate-y-4 transition-transform duration-200" id="rule-modal-sheet">
+<div class="flex items-center justify-between border-b border-surface-container-highest/70 pb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-error text-[22px]">security</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Policy Rule: Under-13 Filter</h3>
+</div>
+<button class="modal-close w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-on-surface-variant" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-sm text-body-sm text-on-surface">
+<div class="p-space-sm rounded-lg bg-error-container/30 border border-error-container">
+<span class="font-label-md text-label-md text-error block mb-0.5">COPPA / Age-Gate Enforcement</span>
+<p class="text-on-surface-variant">Access to Discord web portal and direct invite URIs is restricted for child profiles registered under 13 years old.</p>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<div class="p-space-xs bg-surface-container-low rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Target Profile</span>
+<p class="font-label-md text-label-md text-on-surface mt-0.5">Leo (10 years)</p>
+</div>
+<div class="p-space-xs bg-surface-container-low rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Rule Action</span>
+<p class="font-label-md text-label-md text-error mt-0.5">Revoke &amp; Log Event</p>
+</div>
+</div>
+<div class="p-space-sm bg-surface-container rounded-lg flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Rule Identifier</span>
+<code class="text-[12px] text-secondary font-mono bg-surface-container-lowest px-2 py-1 rounded">RULE-COPPA-SOCIAL-DISCORD-WEB</code>
+</div>
+</div>
+<div class="flex gap-space-xs pt-space-xs">
+<button class="modal-close flex-1 py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm active:scale-95 transition-transform" type="button">
+Dismiss
+</button>
+</div>
+</div>
+</div>
+<!-- Modal / Bottom Sheet: Diagnostics -->
+<div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-primary-container/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200" id="diag-modal">
+<div class="w-full sm:max-w-md bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl shadow-2xl p-space-lg flex flex-col gap-space-md max-h-[85vh] overflow-y-auto transform translate-y-4 transition-transform duration-200" id="diag-modal-sheet">
+<div class="flex items-center justify-between border-b border-surface-container-highest/70 pb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">memory</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Hardware Attestation Diagnostics</h3>
+</div>
+<button class="modal-close w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-on-surface-variant" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-sm text-body-sm text-on-surface">
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Attestation Status</span>
+<span class="px-2 py-0.5 rounded-full bg-on-tertiary-container/10 text-on-tertiary-container font-label-sm text-label-sm font-semibold">Integrity Verified</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hardware Root of Trust</span>
+<span class="font-label-md text-label-md text-on-surface">Secure Element TPM 2.0</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tamper Counter</span>
+<span class="font-label-md text-label-md text-error font-semibold">0 incidents active</span>
+</div>
+</div>
+<p class="text-on-surface-variant text-body-sm">The unverified APK was halted at socket layer prior to package manager parsing. No OS privilege changes detected.</p>
+</div>
+<div class="flex gap-space-xs pt-space-xs">
+<button class="modal-close flex-1 py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm active:scale-95 transition-transform" type="button">
+Close Diagnostics
+</button>
+</div>
+</div>
+</div>
+<!-- Biometric Attestation Modal / SnackBar Toast Placeholder for Delight -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 transform -translate-y-12 opacity-0 pointer-events-none transition-all duration-300 w-[90%] max-w-sm" id="toast">
+<div class="bg-primary-container text-on-primary px-space-md py-space-sm rounded-xl shadow-2xl flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[20px]" id="toast-icon">verified_user</span>
+<span class="font-label-sm text-label-sm" id="toast-msg">Audit log exported to Secure Storage</span>
+</div>
+<span class="material-symbols-outlined text-white/50 text-[18px] cursor-pointer" onclick="hideToast()">close</span>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    let currentChild = 'all';
+    let currentStatus = 'all';
+
+    const childButtons = document.querySelectorAll('.child-btn');
+    const statusButtons = document.querySelectorAll('.status-btn');
+    const items = document.querySelectorAll('.timeline-item');
+    const emptyState = document.getElementById('timeline-empty');
+    const dateLabel = document.getElementById('date-label');
+    const dateTrigger = document.getElementById('date-picker-trigger');
+    const dateDropdownMenu = document.getElementById('date-dropdown-menu');
+    const dateChevron = document.getElementById('date-chevron');
+    const dateOptions = document.querySelectorAll('.date-option');
+    const exportBtn = document.getElementById('export-btn');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+    const toastIcon = document.getElementById('toast-icon');
+
+    // Metrics elements
+    const metricBlocked = document.getElementById('metric-blocked-count');
+    const metricAllowed = document.getElementById('metric-allowed-count');
+    const metricPending = document.getElementById('metric-pending-count');
+
+    function updateMetrics() {
+      let blocked = 0;
+      let allowed = 0;
+      let pending = 0;
+      items.forEach(item => {
+        const itemChild = item.getAttribute('data-child');
+        const itemStatus = item.getAttribute('data-status');
+        if (currentChild === 'all' || itemChild === currentChild) {
+          if (itemStatus === 'blocked') blocked++;
+          else if (itemStatus === 'allowed') allowed++;
+          else if (itemStatus === 'pending') pending++;
+        }
+      });
+      if (metricBlocked) metricBlocked.textContent = blocked;
+      if (metricAllowed) metricAllowed.textContent = allowed;
+      if (metricPending) metricPending.textContent = pending;
+    }
+
+    function filterFeed() {
+      let visibleCount = 0;
+      items.forEach(item => {
+        const itemChild = item.getAttribute('data-child');
+        const itemStatus = item.getAttribute('data-status');
+
+        const childMatch = (currentChild === 'all' || itemChild === currentChild);
+        const statusMatch = (currentStatus === 'all' || itemStatus === currentStatus);
+
+        if (childMatch && statusMatch) {
+          item.style.display = 'flex';
+          visibleCount++;
+        } else {
+          item.style.display = 'none';
+        }
+      });
+
+      if (visibleCount === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+      }
+      updateMetrics();
+    }
+
+    // 1. Date Dropdown Menu Interactive
+    function toggleDateDropdown(show) {
+      const isExpanded = !dateDropdownMenu.classList.contains('hidden');
+      const targetState = show !== undefined ? show : !isExpanded;
+      if (targetState) {
+        dateDropdownMenu.classList.remove('hidden');
+        dateChevron.classList.add('rotate-180');
+        dateTrigger.setAttribute('aria-expanded', 'true');
+      } else {
+        dateDropdownMenu.classList.add('hidden');
+        dateChevron.classList.remove('rotate-180');
+        dateTrigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    if (dateTrigger) {
+      dateTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDateDropdown();
+      });
+    }
+
+    dateOptions.forEach(opt => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const val = opt.getAttribute('data-value');
+        dateLabel.textContent = val;
+        dateOptions.forEach(o => {
+          const check = o.querySelector('.check-icon');
+          if (check) {
+            if (o === opt) {
+              check.classList.remove('hidden');
+              o.classList.add('text-primary', 'font-semibold');
+              o.classList.remove('text-on-surface');
+            } else {
+              check.classList.add('hidden');
+              o.classList.remove('text-primary', 'font-semibold');
+              o.classList.add('text-on-surface');
+            }
+          }
+        });
+        toggleDateDropdown(false);
+        showToast('Timeline filtered to: ' + val, 'filter_list');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!dateDropdownMenu.contains(e.target) && !dateTrigger.contains(e.target)) {
+        toggleDateDropdown(false);
+      }
+    });
+
+    // 2. Child profile filter pills
+    childButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        childButtons.forEach(b => {
+          b.classList.remove('bg-primary-container', 'text-on-primary', 'shadow-sm');
+          b.classList.add('bg-surface-container-high', 'text-on-surface');
+        });
+        btn.classList.add('bg-primary-container', 'text-on-primary', 'shadow-sm');
+        btn.classList.remove('bg-surface-container-high', 'text-on-surface');
+        currentChild = btn.getAttribute('data-filter');
+        filterFeed();
+      });
+    });
+
+    // 3. Status filter pills clickable & active styling
+    const statusClassMap = {
+      'all': { activeBg: 'bg-secondary', activeText: 'text-on-secondary' },
+      'blocked': { activeBg: 'bg-error-container', activeText: 'text-on-error-container' },
+      'allowed': { activeBg: 'bg-primary-container', activeText: 'text-on-primary' },
+      'pending': { activeBg: 'bg-secondary-container', activeText: 'text-on-secondary-container' }
+    };
+
+    statusButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        statusButtons.forEach(b => {
+          const st = b.getAttribute('data-status');
+          const config = statusClassMap[st] || { activeBg: 'bg-secondary', activeText: 'text-on-secondary' };
+          b.classList.remove(config.activeBg, config.activeText, 'shadow-sm');
+          b.classList.add('bg-surface-container', 'text-on-surface-variant');
+        });
+
+        const newSt = btn.getAttribute('data-status');
+        const activeConfig = statusClassMap[newSt] || { activeBg: 'bg-secondary', activeText: 'text-on-secondary' };
+        btn.classList.add(activeConfig.activeBg, activeConfig.activeText, 'shadow-sm');
+        btn.classList.remove('bg-surface-container', 'text-on-surface-variant');
+
+        currentStatus = newSt;
+        filterFeed();
+      });
+    });
+
+    // Reset button in empty state
+    const resetBtn = document.getElementById('reset-filters');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        currentChild = 'all';
+        currentStatus = 'all';
+        childButtons[0].click();
+        statusButtons[0].click();
+      });
+    }
+
+    // 4. Action buttons: Review & Allow & Decline on Pending Item
+    const btnReviewAllow = document.getElementById('btn-review-allow');
+    const btnDecline = document.getElementById('btn-decline');
+    const pendingCard = document.getElementById('pending-card-maya');
+    const pendingActionBox = document.getElementById('pending-action-box');
+    const pendingIconNode = document.getElementById('pending-icon-node');
+    const pendingSubIcon = document.getElementById('pending-sub-icon');
+
+    if (btnReviewAllow && pendingCard && pendingActionBox) {
+      btnReviewAllow.addEventListener('click', () => {
+        pendingCard.setAttribute('data-status', 'allowed');
+        // Update styling and badge
+        if (pendingIconNode) {
+          pendingIconNode.classList.remove('bg-secondary-container', 'text-on-secondary-container');
+          pendingIconNode.classList.add('bg-surface-container-high', 'text-on-tertiary-container');
+        }
+        if (pendingSubIcon) {
+          pendingSubIcon.className = "absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-on-tertiary-container flex items-center justify-center text-on-primary";
+          pendingSubIcon.innerHTML = `<span class="material-symbols-outlined text-[10px]">check</span>`;
+        }
+        pendingActionBox.innerHTML = `
+          <div class="flex items-center justify-between pt-space-xs">
+            <div class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container text-on-tertiary-container">
+              <span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+              <span class="font-label-sm text-label-sm font-semibold">Approved by Parent</span>
+            </div>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Allowed just now</span>
+          </div>
+        `;
+        showToast('Playlist approved for Maya', 'task_alt');
+        filterFeed();
+      });
+    }
+
+    if (btnDecline && pendingCard && pendingActionBox) {
+      btnDecline.addEventListener('click', () => {
+        pendingCard.setAttribute('data-status', 'blocked');
+        if (pendingIconNode) {
+          pendingIconNode.classList.remove('bg-secondary-container', 'text-on-secondary-container');
+          pendingIconNode.classList.add('bg-error-container', 'text-error');
+        }
+        if (pendingSubIcon) {
+          pendingSubIcon.className = "absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-error flex items-center justify-center text-on-error";
+          pendingSubIcon.innerHTML = `<span class="material-symbols-outlined text-[10px]">block</span>`;
+        }
+        pendingActionBox.innerHTML = `
+          <div class="flex items-center justify-between pt-space-xs">
+            <span class="font-label-sm text-label-sm text-error font-semibold uppercase tracking-wider">Request Declined</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Blocked</span>
+          </div>
+        `;
+        showToast('Request was declined', 'block');
+        filterFeed();
+      });
+    }
+
+    // 5. Modals for View Rule & Diagnostics
+    const ruleModal = document.getElementById('rule-modal');
+    const diagModal = document.getElementById('diag-modal');
+    const ruleTriggers = document.querySelectorAll('.rule-trigger');
+    const diagTriggers = document.querySelectorAll('.diag-trigger');
+    const modalCloses = document.querySelectorAll('.modal-close');
+
+    function openModal(modal) {
+      if (!modal) return;
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.add('opacity-100');
+      const sheet = modal.querySelector('div');
+      if (sheet) {
+        sheet.classList.remove('translate-y-4');
+        sheet.classList.add('translate-y-0');
+      }
+    }
+
+    function closeModal(modal) {
+      if (!modal) return;
+      modal.classList.remove('opacity-100');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      const sheet = modal.querySelector('div');
+      if (sheet) {
+        sheet.classList.remove('translate-y-0');
+        sheet.classList.add('translate-y-4');
+      }
+    }
+
+    ruleTriggers.forEach(btn => {
+      btn.addEventListener('click', () => openModal(ruleModal));
+    });
+
+    diagTriggers.forEach(btn => {
+      btn.addEventListener('click', () => openModal(diagModal));
+    });
+
+    modalCloses.forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeModal(ruleModal);
+        closeModal(diagModal);
+      });
+    });
+
+    [ruleModal, diagModal].forEach(modal => {
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            closeModal(modal);
+          }
+        });
+      }
+    });
+
+    // 6. Export CSV feedback toast
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const icon = document.getElementById('export-icon');
+        const label = document.getElementById('export-label');
+        if (icon) icon.textContent = 'hourglass_empty';
+        if (label) label.textContent = 'Generating...';
+
+        showToast('Exporting Audit Log (CSV)... Download Complete', 'download_done');
+
+        setTimeout(() => {
+          if (icon) icon.textContent = 'download';
+          if (label) label.textContent = 'Export CSV';
+        }, 1500);
+      });
+    }
+
+    // 7. Bottom Navigation interactive active highlight switching
+    const navItems = document.querySelectorAll('nav a');
+    navItems.forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        navItems.forEach(nav => {
+          nav.removeAttribute('aria-current');
+          nav.classList.remove('text-primary-container', 'font-label-md');
+          nav.classList.add('text-on-surface-variant');
+        });
+        item.setAttribute('aria-current', 'page');
+        item.classList.add('text-primary-container', 'font-label-md');
+        item.classList.remove('text-on-surface-variant');
+
+        const tabTitle = item.querySelector('span:last-child')?.textContent || 'Tab';
+        showToast('Switched to ' + tabTitle, 'tab');
+      });
+    });
+
+    // Header Notification Button interaction
+    const notifBtn = document.getElementById('header-notif-btn');
+    if (notifBtn) {
+      notifBtn.addEventListener('click', () => {
+        showToast('No new urgent security alerts', 'notifications');
+      });
+    }
+
+    let toastTimer = null;
+    window.hideToast = function() {
+      if (toast) {
+        toast.classList.add('opacity-0', '-translate-y-12', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }
+    };
+
+    function showToast(msg, icon = 'verified_user') {
+      if (!toast) return;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastMsg.textContent = msg;
+      if (toastIcon) toastIcon.textContent = icon;
+      toast.classList.remove('opacity-0', '-translate-y-12', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      toastTimer = setTimeout(window.hideToast, 3200);
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-1px_12px_rgba(13,28,47,0.06)]" data-active-classes="text-primary-container font-label-md"><div class="flex justify-around items-center h-16 px-space-sm"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[22px]">grid_view</span><span class="font-label-sm text-label-sm mt-space-2xs">Dashboard</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="profiles" href="#"><span class="material-symbols-outlined text-[22px]">supervisor_account</span><span class="font-label-sm text-label-sm mt-space-2xs">Profiles</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-primary-container font-label-md" data-path="activity" href="#"><span class="material-symbols-outlined text-[22px]">timeline</span><span class="font-label-sm text-label-sm mt-space-2xs">Activity</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[22px]">settings</span><span class="font-label-sm text-label-sm mt-space-2xs">Settings</span></a></div></nav>
+
+
+
+</body></html>
