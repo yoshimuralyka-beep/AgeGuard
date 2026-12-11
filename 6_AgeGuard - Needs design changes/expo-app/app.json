@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "AgeGuard",
+    "slug": "ageguard-parental-control",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F8F5F0",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#382A45"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ageguard.family",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "AgeGuard uses Face ID to verify your parent identity before changing safety settings.",
+        "NSCameraUsageDescription": "AgeGuard uses the camera on a child device to scan the parent's pairing QR code.",
+        "NSPhotoLibraryUsageDescription": "AgeGuard lets parents select a profile photo for their child's profile."
+      }
+    },
+    "android": {
+      "package": "com.ageguard.family",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#382A45"
+      },
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#382A45",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow AgeGuard to verify your parent identity with Face ID."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow AgeGuard to use the camera to scan your parent's pairing QR code."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow AgeGuard to choose a profile photo for your child.",
+          "cameraPermission": "Allow AgeGuard to use the camera to take a profile photo for your child."
+        }
+      ]
+    ]
+  }
+}
