@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "error": "#ba1a1a", "on-background": "#0d1c2f", "on-secondary-container": "#3b5a7f", "tertiary-fixed": "#89f5e7", "on-secondary-fixed": "#001c38", "on-tertiary-fixed": "#00201d", "primary": "#000000", "surface-tint": "#525f75", "inverse-primary": "#bac7e1", "on-surface": "#0d1c2f", "on-error-container": "#93000a", "on-tertiary-container": "#0c9488", "on-primary": "#ffffff", "on-surface-variant": "#44474c", "on-tertiary-fixed-variant": "#005049", "secondary-fixed-dim": "#aac9f4", "secondary": "#426086", "on-secondary": "#ffffff", "inverse-surface": "#233144", "primary-fixed": "#d6e3fe", "on-primary-container": "#77849c", "surface-container-lowest": "#ffffff", "on-secondary-fixed-variant": "#29486d", "surface-container-high": "#dde9ff", "surface-container-low": "#eff4ff", "surface-variant": "#d5e3fd", "surface-container-highest": "#d5e3fd", "surface-container": "#e6eeff", "tertiary": "#000000", "error-container": "#ffdad6", "tertiary-container": "#00201d", "on-error": "#ffffff", "surface": "#f8f9ff", "background": "#f8f9ff", "primary-container": "#0e1c2f", "inverse-on-surface": "#ebf1ff", "tertiary-fixed-dim": "#6bd8cb", "on-primary-fixed-variant": "#3a475c", "outline-variant": "#c5c6cd", "surface-dim": "#ccdbf4", "outline": "#75777d", "on-tertiary": "#ffffff", "surface-bright": "#f8f9ff", "primary-fixed-dim": "#bac7e1", "secondary-fixed": "#d3e4ff", "secondary-container": "#b3d1fd", "on-primary-fixed": "#0e1c2f" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-2xl": "2rem", "space-md": "0.75rem", "space-xl": "1.5rem", "gutter-mobile": "1rem", "space-2xs": "0.125rem", "space-lg": "1.25rem", "margin-desktop": "2rem", "gutter-desktop": "1.5rem", "margin-mobile": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-base": "1rem", "space-3xl": "3rem" }, fontFamily: { "headline-lg-mobile": ["Inter"], "display": ["Inter"], "label-sm": ["Inter"], "body-md": ["Inter"], "label-lg": ["Inter"], "body-sm": ["Inter"], "headline-lg": ["Inter"], "headline-sm": ["Inter"], "headline-md": ["Inter"], "label-md": ["Inter"], "body-lg": ["Inter"] }, fontSize: { "headline-lg-mobile": ["26px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }], "display": ["40px", { lineHeight: "48px", letterSpacing: "-0.03em", fontWeight: "700" }], "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }], "label-lg": ["14px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "600" }], "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.005em", fontWeight: "400" }], "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.025em", fontWeight: "700" }], "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600" }], "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "600" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }], "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "-0.005em", fontWeight: "400" }] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;font-family:'Inter',sans-serif;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-background font-body-md text-body-md text-on-surface flex flex-col min-h-screen relative"><header class="fixed top-0 w-full z-50 bg-primary-container/95 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.08)]"><div class="h-16 px-gutter-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Go Back" class="w-11 h-11 -ml-space-xs flex items-center justify-center text-on-primary rounded-full hover:bg-white/10 active:scale-95 transition-all" id="backBtn" onclick="handleNavigationBack()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><img alt="AgeGuard Logo" class="h-7 w-7 object-contain rounded-md" src="https://lh3.googleusercontent.com/aida/AEtjO1XUNigC1EC2oT_yyZRcSTpl_BiCVo83V0Ly0RJGIPcjsOQn45t_2ZKizOzHVGQEGjeug0CFyZTfRqL8z60DfCFeYzgXfa_nCbzqXzCnvOeYj_5neRnhnYIPRkWm8PqX7PfDn7qRVUlCoVlTXd-vCxmT2snCWiULmBFP5oiXh1zD9Z_Z1fczahMQUFD-zZhhGc7cVuRt21Q1-MSPoCX62GFy7w2TdaMrjVIiLbqCeKq0nxEm_C8J9GwNuQ"/><h1 class="font-headline-sm text-headline-sm text-on-primary truncate max-w-[180px]">Biometric Verification</h1></div><div class="flex items-center gap-space-sm"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-white/20" src="https://lh3.googleusercontent.com/aida/AEtjO1VcGQAohm_ZEc-KxFJ9k0sUfE_dBqw5mx1KA4aRJqObwYLBvkd1zqWts4_od07-9rZbhlUe6R6EaiZnEcnD5yL0Lq-vu4G4kOZt5fHPTT1IGP2OCRMXmPBt3Z2VCgZamaYcBhTP2WFlh6Ec8zZ5drNkZ0TABz4lxu6R-CKzfipWbwY_wlQMvelHCOeJswqWCKMomWuAjRzTmi8hG3aPUv6R5aNLKB3xwYhxWkzP8PVGcQV6oI2CNxYhow"/></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full px-gutter-mobile py-space-lg max-w-md mx-auto">
+<!-- Security Branding Header -->
+<div class="flex flex-col items-center text-center mt-space-sm mb-space-xl">
+<div class="relative flex items-center justify-center mb-space-md">
+<!-- Concentric Security Radar Rings -->
+<div class="absolute w-24 h-24 rounded-full bg-secondary-container/40 animate-ping opacity-25"></div>
+<div class="relative w-20 h-20 rounded-2xl bg-surface-container-lowest shadow-md flex items-center justify-center p-space-sm">
+<img alt="AgeGuard Shield" class="w-14 h-14 object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XUNigC1EC2oT_yyZRcSTpl_BiCVo83V0Ly0RJGIPcjsOQn45t_2ZKizOzHVGQEGjeug0CFyZTfRqL8z60DfCFeYzgXfa_nCbzqXzCnvOeYj_5neRnhnYIPRkWm8PqX7PfDn7qRVUlCoVlTXd-vCxmT2snCWiULmBFP5oiXh1zD9Z_Z1fczahMQUFD-zZhhGc7cVuRt21Q1-MSPoCX62GFy7w2TdaMrjVIiLbqCeKq0nxEm_C8J9GwNuQ"/>
+</div>
+</div>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight">Parent Portal</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-2xs max-w-xs">Active age-verification &amp; digital safety supervisory control</p>
+<!-- Realtime Security Status Indicator -->
+<div class="mt-space-md inline-flex items-center gap-space-xs px-space-md py-space-2xs rounded-full bg-surface-container-high text-on-tertiary-container shadow-sm">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container animate-pulse"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Hardware Enclave Active</span>
+</div>
+</div>
+<!-- Credentials Form Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+<form class="flex flex-col gap-space-md" id="loginForm" onsubmit="event.preventDefault(); handleSecureLogin();">
+<!-- Email Field -->
+<div class="flex flex-col gap-space-2xs">
+<label class="font-label-md text-label-md text-on-surface" for="email">Guardian Email</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-space-md text-outline text-[20px] pointer-events-none">mail</span>
+<input class="w-full h-12 pl-11 pr-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:shadow-[0_0_0_2px_#0e1c2f] transition-all placeholder:text-outline" id="email" placeholder="name@domain.com" required="" type="email" value="sarah.jenkins@example.com"/>
+</div>
+</div>
+<!-- Passcode Field -->
+<div class="flex flex-col gap-space-2xs">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-on-surface" for="password">Security Passcode</label>
+<button class="font-label-sm text-label-sm text-secondary hover:underline cursor-pointer border-none bg-transparent p-0" id="forgotPasscodeBtn" onclick="openForgotModal()" type="button">Forgot passcode?</button>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-space-md text-outline text-[20px] pointer-events-none">lock</span>
+<input class="w-full h-12 pl-11 pr-11 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:shadow-[0_0_0_2px_#0e1c2f] transition-all placeholder:text-outline tracking-wider" id="password" placeholder="Enter security key" required="" type="password" value="guardian2025"/>
+<button aria-label="Toggle password visibility" class="absolute right-space-xs w-9 h-9 flex items-center justify-center text-outline hover:text-on-surface rounded-full transition-colors" id="togglePasswordBtn" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-[20px]" id="pwdIcon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Trust Checkbox -->
+<div class="flex items-center justify-between pt-space-2xs">
+<div class="flex items-center gap-space-sm cursor-pointer select-none" id="trustCheckboxWrapper" onclick="toggleTrustCheckbox()">
+<div class="w-4 h-4 rounded bg-primary-container text-on-primary flex items-center justify-center transition-all shadow-xs" id="customCheckboxBox">
+<span class="material-symbols-outlined text-[14px] font-bold" id="customCheckIcon">check</span>
+</div>
+<input checked="" class="sr-only" id="trustDevice" name="trustDevice" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Remember this trusted device</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container bg-surface-container-high px-space-xs py-0.5 rounded font-medium">30 Days</span>
+</div>
+<!-- Primary Action CTA -->
+<button class="mt-space-sm w-full h-12 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-space-sm shadow-md active:scale-[0.99] hover:bg-secondary transition-all disabled:opacity-80 disabled:cursor-not-allowed" id="submitBtn" type="submit">
+<span class="material-symbols-outlined text-[18px]" id="submitBtnIcon">verified_user</span>
+<span id="submitBtnText">Sign In Securely</span>
+</button>
+</form>
+<!-- Divider -->
+<div class="relative flex py-space-lg items-center">
+<div class="flex-grow h-px bg-surface-variant"></div>
+<span class="flex-shrink mx-space-md font-label-sm text-label-sm text-outline uppercase tracking-wider">Or authenticate via Biometrics</span>
+<div class="flex-grow h-px bg-surface-variant"></div>
+</div>
+<!-- Biometric Authentication Trigger -->
+<div class="flex flex-col items-center">
+<button class="group relative w-full p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container active:scale-[0.99] transition-all flex items-center justify-between text-left" id="biometricBtn" onclick="triggerBiometricScan()" type="button">
+<div class="flex items-center gap-space-md">
+<!-- Concentric scanner badge -->
+<div class="relative w-11 h-11 rounded-full bg-surface-container-highest flex items-center justify-center text-on-tertiary-container">
+<div class="absolute inset-0 rounded-full bg-tertiary-fixed-dim/30 animate-ping" id="radarPulse"></div>
+<span class="material-symbols-outlined text-[24px] z-10" style="font-variation-settings: 'FILL' 1;">face</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-label-lg text-label-lg text-on-surface">Authenticate with Face ID</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Fast cryptographic hardware sign-in</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:translate-x-0.5 transition-transform text-[20px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Security Verification Footer Audit -->
+<div class="mt-space-xl flex flex-col items-center text-center gap-space-xs pb-space-sm">
+<div class="inline-flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">lock</span>
+<span>Encrypted &amp; Tamper-Protected</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>256-bit AES Compliance</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline max-w-xs">Protected by multi-tier cryptographic verification under Family Link &amp; COPPA safe-harbor standards.</p>
+</div>
+</div>
+<!-- Face ID Biometric Simulation Modal -->
+<div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300 opacity-0 pointer-events-none" id="biometricModal">
+<div class="bg-surface-container-lowest rounded-3xl p-6 w-full max-w-xs shadow-2xl flex flex-col items-center text-center transform scale-95 transition-all duration-300" id="biometricModalContent">
+<div class="relative w-24 h-24 mb-4 flex items-center justify-center">
+<div class="absolute inset-0 rounded-full border-4 border-dashed border-secondary/30 animate-[spin_4s_linear_infinite]" id="bioSpinner"></div>
+<div class="w-20 h-20 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface transition-all duration-500" id="bioFaceIconBox">
+<span class="material-symbols-outlined text-4xl text-secondary" id="bioModalIcon">face</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold" id="bioModalTitle">Face ID</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 mb-5" id="bioModalDesc">Scanning guardian biometric signature...</p>
+<div class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden mb-5">
+<div class="bg-secondary h-full w-1/4 transition-all duration-700 ease-out" id="bioProgressBar"></div>
+</div>
+<button class="w-full py-2.5 rounded-lg border border-outline-variant font-label-md text-on-surface-variant hover:bg-surface-container transition-colors" onclick="closeBiometricModal()" type="button">Cancel</button>
+</div>
+</div>
+<!-- Forgot Passcode Recovery Modal -->
+<div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300 opacity-0 pointer-events-none" id="forgotModal">
+<div class="bg-surface-container-lowest rounded-2xl p-6 w-full max-w-sm shadow-2xl flex flex-col transform scale-95 transition-all duration-300" id="forgotModalContent">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-2xl">lock_reset</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Passcode Recovery</h3>
+</div>
+<button aria-label="Close" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-outline hover:text-on-surface" onclick="closeForgotModal()" type="button">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">A hardware verification passcode reset link will be dispatched to your linked guardian mailbox.</p>
+<div class="flex flex-col gap-1 mb-4">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="recoveryEmail">Registered Email</label>
+<input class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md border border-outline-variant focus:outline-none focus:border-secondary" id="recoveryEmail" type="email" value="sarah.jenkins@example.com"/>
+</div>
+<button class="w-full h-11 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm hover:bg-secondary transition-all" id="recoverySubmitBtn" onclick="handleSendRecovery()" type="button">
+<span class="material-symbols-outlined text-lg">outgoing_mail</span>
+<span>Send Recovery Key</span>
+</button>
+</div>
+</div>
+<!-- Floating Toast Feedback Notification -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm px-4 py-3 rounded-xl bg-surface-container-lowest shadow-xl border border-surface-variant flex items-center gap-3 transition-all duration-300 -translate-y-4 opacity-0 pointer-events-none" id="authToast">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-container shrink-0" id="toastIconContainer">
+<span class="material-symbols-outlined text-lg" id="toastIcon">check_circle</span>
+</div>
+<div class="flex flex-col flex-1">
+<span class="font-label-md text-label-md text-on-surface font-semibold" id="toastTitle">Success</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant leading-tight" id="toastMessage">Secure enclave session established.</span>
+</div>
+</div>
+<script>
+  // 1. Password Visibility Toggle
+  function togglePasswordVisibility() {
+    const pwdInput = document.getElementById('password');
+    const pwdIcon = document.getElementById('pwdIcon');
+    if (pwdInput.type === 'password') {
+      pwdInput.type = 'text';
+      pwdIcon.textContent = 'visibility_off';
+    } else {
+      pwdInput.type = 'password';
+      pwdIcon.textContent = 'visibility';
+    }
+  }
+
+  // 2. Custom Interactive 'Remember this trusted device' Checkbox
+  function toggleTrustCheckbox() {
+    const checkbox = document.getElementById('trustDevice');
+    const box = document.getElementById('customCheckboxBox');
+    const icon = document.getElementById('customCheckIcon');
+    
+    checkbox.checked = !checkbox.checked;
+    if (checkbox.checked) {
+      box.className = 'w-4 h-4 rounded bg-primary-container text-on-primary flex items-center justify-center transition-all shadow-xs';
+      icon.classList.remove('hidden');
+    } else {
+      box.className = 'w-4 h-4 rounded border border-outline bg-surface-container text-transparent flex items-center justify-center transition-all';
+      icon.classList.add('hidden');
+    }
+  }
+
+  // Toast Helper
+  let toastTimeout;
+  function showToast(title, message, isSuccess = true) {
+    const toast = document.getElementById('authToast');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastMessage = document.getElementById('toastMessage');
+    const icon = document.getElementById('toastIcon');
+    const iconCont = document.getElementById('toastIconContainer');
+
+    toastTitle.textContent = title;
+    toastMessage.textContent = message;
+    
+    if (isSuccess) {
+      iconCont.className = 'w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-container shrink-0';
+      icon.textContent = 'check_circle';
+    } else {
+      iconCont.className = 'w-8 h-8 rounded-full bg-error-container flex items-center justify-center text-error shrink-0';
+      icon.textContent = 'error';
+    }
+
+    toast.classList.remove('-translate-y-4', 'opacity-0', 'pointer-events-none');
+    toast.classList.add('translate-y-0', 'opacity-100');
+
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toast.classList.add('-translate-y-4', 'opacity-0', 'pointer-events-none');
+      toast.classList.remove('translate-y-0', 'opacity-100');
+    }, 3800);
+  }
+
+  // 3. 'Sign In Securely' Form Submission & Validation
+  function handleSecureLogin() {
+    const emailInput = document.getElementById('email');
+    const pwdInput = document.getElementById('password');
+    const btn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('submitBtnText');
+    const btnIcon = document.getElementById('submitBtnIcon');
+
+    if (!emailInput.value.trim() || !pwdInput.value.trim()) {
+      showToast('Validation Error', 'Please provide guardian email and passcode.', false);
+      return;
+    }
+
+    // Set Loading state
+    btn.disabled = true;
+    btn.classList.add('opacity-90');
+    btnIcon.classList.add('hidden');
+    btnText.innerHTML = `
+      <span class="inline-flex items-center gap-2">
+        <span class="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin"></span>
+        <span>Verifying Enclave...</span>
+      </span>
+    `;
+
+    setTimeout(() => {
+      // Success state
+      btnText.innerHTML = '<span>Secure Access Granted</span>';
+      btnIcon.classList.remove('hidden');
+      btnIcon.textContent = 'verified';
+      btn.classList.remove('bg-primary-container', 'hover:bg-secondary');
+      btn.classList.add('bg-tertiary-container', 'text-tertiary-fixed');
+
+      showToast('Authentication Verified', 'Welcome back, Sarah. Guardian session initialized.', true);
+
+      setTimeout(() => {
+        // Reset button
+        btn.disabled = false;
+        btn.classList.remove('opacity-90', 'bg-tertiary-container', 'text-tertiary-fixed');
+        btn.classList.add('bg-primary-container', 'hover:bg-secondary');
+        btnText.textContent = 'Sign In Securely';
+        btnIcon.textContent = 'verified_user';
+      }, 3500);
+    }, 1300);
+  }
+
+  // 4. Biometric Face ID Scan Overlay Simulation
+  let bioScanTimeout1, bioScanTimeout2;
+  function triggerBiometricScan() {
+    const modal = document.getElementById('biometricModal');
+    const modalContent = document.getElementById('biometricModalContent');
+    const bioTitle = document.getElementById('bioModalTitle');
+    const bioDesc = document.getElementById('bioModalDesc');
+    const bioIcon = document.getElementById('bioModalIcon');
+    const bioFaceBox = document.getElementById('bioFaceIconBox');
+    const progressBar = document.getElementById('bioProgressBar');
+    const spinner = document.getElementById('bioSpinner');
+
+    // Reset initial modal elements
+    bioTitle.textContent = 'Face ID';
+    bioDesc.textContent = 'Scanning guardian biometric signature...';
+    bioIcon.textContent = 'face';
+    bioFaceBox.className = 'w-20 h-20 rounded-full bg-surface-container-high flex items-center justify-center text-secondary transition-all duration-500';
+    progressBar.style.width = '25%';
+    spinner.classList.remove('hidden');
+
+    // Open modal
+    modal.classList.remove('opacity-0', 'pointer-events-none');
+    modalContent.classList.remove('scale-95');
+    modalContent.classList.add('scale-100');
+
+    // Progress animation
+    bioScanTimeout1 = setTimeout(() => {
+      progressBar.style.width = '80%';
+      bioDesc.textContent = 'Cryptographic key verified...';
+    }, 800);
+
+    // Completion animation
+    bioScanTimeout2 = setTimeout(() => {
+      progressBar.style.width = '100%';
+      spinner.classList.add('hidden');
+      bioIcon.textContent = 'check_circle';
+      bioIcon.className = 'material-symbols-outlined text-4xl text-on-tertiary-container animate-bounce';
+      bioFaceBox.className = 'w-20 h-20 rounded-full bg-tertiary-fixed flex items-center justify-center transition-all duration-500';
+      bioTitle.textContent = 'Identity Confirmed';
+      bioDesc.textContent = 'Parental credentials signed securely.';
+
+      setTimeout(() => {
+        closeBiometricModal();
+        showToast('Face ID Verified', 'Hardware cryptographic sign-in approved.', true);
+      }, 900);
+    }, 1700);
+  }
+
+  function closeBiometricModal() {
+    clearTimeout(bioScanTimeout1);
+    clearTimeout(bioScanTimeout2);
+    const modal = document.getElementById('biometricModal');
+    const modalContent = document.getElementById('biometricModalContent');
+    modalContent.classList.remove('scale-100');
+    modalContent.classList.add('scale-95');
+    modal.classList.add('opacity-0', 'pointer-events-none');
+  }
+
+  // 5. 'Forgot passcode?' Modal Functions
+  function openForgotModal() {
+    const modal = document.getElementById('forgotModal');
+    const content = document.getElementById('forgotModalContent');
+    modal.classList.remove('opacity-0', 'pointer-events-none');
+    content.classList.remove('scale-95');
+    content.classList.add('scale-100');
+  }
+
+  function closeForgotModal() {
+    const modal = document.getElementById('forgotModal');
+    const content = document.getElementById('forgotModalContent');
+    content.classList.remove('scale-100');
+    content.classList.add('scale-95');
+    modal.classList.add('opacity-0', 'pointer-events-none');
+  }
+
+  function handleSendRecovery() {
+    const email = document.getElementById('recoveryEmail').value.trim();
+    if (!email) {
+      alert('Please enter your recovery email address.');
+      return;
+    }
+    const btn = document.getElementById('recoverySubmitBtn');
+    btn.innerHTML = `
+      <span class="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin"></span>
+      <span>Transmitting...</span>
+    `;
+    setTimeout(() => {
+      closeForgotModal();
+      btn.innerHTML = `
+        <span class="material-symbols-outlined text-lg">outgoing_mail</span>
+        <span>Send Recovery Key</span>
+      `;
+      showToast('Recovery Link Sent', `Verification instructions dispatched to ${email}`, true);
+    }, 850);
+  }
+
+  // 6. Navigation Back Button Handler
+  function handleNavigationBack() {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      showToast('Navigation', 'Navigating to previous security checkpoint...', true);
+    }
+  }
+</script></main></body></html>
