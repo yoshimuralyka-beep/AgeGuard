@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "error": "#ba1a1a", "on-background": "#0d1c2f", "on-secondary-container": "#3b5a7f", "tertiary-fixed": "#89f5e7", "on-secondary-fixed": "#001c38", "on-tertiary-fixed": "#00201d", "primary": "#000000", "surface-tint": "#525f75", "inverse-primary": "#bac7e1", "on-surface": "#0d1c2f", "on-error-container": "#93000a", "on-tertiary-container": "#0c9488", "on-primary": "#ffffff", "on-surface-variant": "#44474c", "on-tertiary-fixed-variant": "#005049", "secondary-fixed-dim": "#aac9f4", "secondary": "#426086", "on-secondary": "#ffffff", "inverse-surface": "#233144", "primary-fixed": "#d6e3fe", "on-primary-container": "#77849c", "surface-container-lowest": "#ffffff", "on-secondary-fixed-variant": "#29486d", "surface-container-high": "#dde9ff", "surface-container-low": "#eff4ff", "surface-variant": "#d5e3fd", "surface-container-highest": "#d5e3fd", "surface-container": "#e6eeff", "tertiary": "#000000", "error-container": "#ffdad6", "tertiary-container": "#00201d", "on-error": "#ffffff", "surface": "#f8f9ff", "background": "#f8f9ff", "primary-container": "#0e1c2f", "inverse-on-surface": "#ebf1ff", "tertiary-fixed-dim": "#6bd8cb", "on-primary-fixed-variant": "#3a475c", "outline-variant": "#c5c6cd", "surface-dim": "#ccdbf4", "outline": "#75777d", "on-tertiary": "#ffffff", "surface-bright": "#f8f9ff", "primary-fixed-dim": "#bac7e1", "secondary-fixed": "#d3e4ff", "secondary-container": "#b3d1fd", "on-primary-fixed": "#0e1c2f" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-2xl": "2rem", "space-md": "0.75rem", "space-xl": "1.5rem", "gutter-mobile": "1rem", "space-2xs": "0.125rem", "space-lg": "1.25rem", "margin-desktop": "2rem", "gutter-desktop": "1.5rem", "margin-mobile": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-base": "1rem", "space-3xl": "3rem" }, fontFamily: { "headline-lg-mobile": ["Inter"], "display": ["Inter"], "label-sm": ["Inter"], "body-md": ["Inter"], "label-lg": ["Inter"], "body-sm": ["Inter"], "headline-lg": ["Inter"], "headline-sm": ["Inter"], "headline-md": ["Inter"], "label-md": ["Inter"], "body-lg": ["Inter"] }, fontSize: { "headline-lg-mobile": ["26px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }], "display": ["40px", { lineHeight: "48px", letterSpacing: "-0.03em", fontWeight: "700" }], "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.06em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }], "label-lg": ["14px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "600" }], "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.005em", fontWeight: "400" }], "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.025em", fontWeight: "700" }], "headline-sm": ["18px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600" }], "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "600" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }], "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "-0.005em", fontWeight: "400" }] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;font-family:'Inter',sans-serif;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-background font-body-md text-body-md text-on-surface flex flex-col min-h-screen relative overflow-x-hidden"><header class="fixed top-0 w-full z-50 bg-primary-container/95 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.08)]"><div class="h-16 px-gutter-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><button class="relative overflow-hidden w-11 h-11 -ml-space-xs flex items-center justify-center text-on-primary rounded-full hover:bg-white/10 active:scale-95 transition-transform" id="nav-back-btn" onclick="handleNavBack(event)" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><img alt="AgeGuard Logo" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XUNigC1EC2oT_yyZRcSTpl_BiCVo83V0Ly0RJGIPcjsOQn45t_2ZKizOzHVGQEGjeug0CFyZTfRqL8z60DfCFeYzgXfa_nCbzqXzCnvOeYj_5neRnhnYIPRkWm8PqX7PfDn7qRVUlCoVlTXd-vCxmT2snCWiULmBFP5oiXh1zD9Z_Z1fczahMQUFD-zZhhGc7cVuRt21Q1-MSPoCX62GFy7w2TdaMrjVIiLbqCeKq0nxEm_C8J9GwNuQ"/><h1 class="font-headline-sm text-headline-sm text-on-primary truncate max-w-[180px]">Biometric Verification</h1></div><div class="flex items-center gap-space-sm"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-white/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwNSWz7Zrp81yudl0VLc3f-8cusDg3B4-3j9TsFERhicB_BeHj0eJjL_YxtPDj2etABGrz5TavWfsx7dkaAvT2D3s1BoN9IBK2XcMUBt8V88jPGOZH_uRYOBtOTHs9W-qHhnwcmDoNp_6DiHUyBoEevOyPA1vuqDTalIrBQczKt_4PvQAzqRhP48Fg1uPpJvY4nZAoqU1b_xHOiJQ0EAP-et4dfdZcZBXKvpq_XfEbso5OPy9X5SNj"/></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full px-gutter-mobile py-space-lg max-w-lg mx-auto">
+<!-- Status & Shield Emblem with Soft Ambient Glow -->
+<div class="flex flex-col items-center justify-center pt-space-md pb-space-sm text-center">
+<div class="relative flex items-center justify-center w-28 h-28 mb-space-base">
+<!-- Ambient Glow Diffusion Rings -->
+<div class="absolute inset-0 rounded-full bg-secondary-container/40 blur-xl scale-125 animate-pulse"></div>
+<div class="absolute inset-2 rounded-full bg-surface-container-high/60 blur-md"></div>
+<!-- Primary Architectural Shield Emblem inspired by AgeGuard Brand Icon -->
+<div class="relative w-24 h-24 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center">
+<svg class="w-16 h-16 transform transition-transform duration-500 hover:scale-105" fill="none" viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<!-- Outer Calm Protective Shield -->
+<path d="M50 8L82 20V46C82 66.8 68.4 86.2 50 92C31.6 86.2 18 66.8 18 46V20L50 8Z" fill="#EFF4FF" stroke="#3B5A7F" stroke-linejoin="round" stroke-width="2.5"></path>
+<!-- Inner Precision Inset Layer -->
+<path d="M50 16L74 25.5V46C74 62.5 63.8 77.8 50 82.5C36.2 77.8 26 62.5 26 46V25.5L50 16Z" fill="#DDE9FF"></path>
+<!-- Attentive Reassurance Mark (Stylized Keyhole & Gentle Alert Tick) -->
+<path d="M41 49.5L47.5 56L59.5 43" stroke="#0C9488" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"></path>
+</svg>
+<!-- Live Guard Dot Badge -->
+<span class="absolute -top-1 -right-1 flex h-4 w-4">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-on-tertiary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-4 w-4 bg-on-tertiary-container"></span>
+</span>
+</div>
+</div>
+<!-- Respectful & Calming Heading Hierarchy -->
+<div class="inline-flex items-center gap-space-xs px-space-md py-space-2xs rounded-full bg-secondary-container text-on-secondary-container mb-space-sm shadow-sm">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Active Guard Filter</span>
+</div>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight mb-space-xs">
+      This content requires parental approval
+    </h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-sm px-space-xs leading-relaxed">
+      The website or app you are opening is rated for ages 16+ or not yet classified under your Teen Guard profile.
+    </p>
+</div>
+<!-- Blocked Target Information Card -->
+<div class="w-full mt-space-md bg-surface-container-lowest rounded-xl p-space-base shadow-sm">
+<div class="flex items-start gap-space-md pb-space-md">
+<!-- Domain App Glyph -->
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 text-secondary">
+<span class="material-symbols-outlined text-[26px]">public_off</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-space-xs">
+<span class="font-label-lg text-label-lg text-on-surface truncate">social-stream-app.io</span>
+<!-- Status Tag -->
+<span class="inline-flex items-center px-space-xs py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm uppercase">
+            Restricted
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-space-2xs">
+          External Media Streaming Provider
+        </p>
+</div>
+</div>
+<!-- Security Attributes Sub-grid (Interactive chips to inspect safety criteria) -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-md bg-surface-container-low rounded-lg p-space-sm">
+<button class="flex flex-col text-left p-1.5 rounded-lg hover:bg-surface-container transition-colors group cursor-pointer" onclick="openSafetyModal('classification')" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Classification</span>
+<span class="material-symbols-outlined text-[14px] text-secondary opacity-60 group-hover:opacity-100 transition-opacity">info</span>
+</div>
+<div class="flex items-center gap-space-xs mt-space-2xs">
+<span class="material-symbols-outlined text-[15px] text-secondary">groups</span>
+<span class="font-label-md text-label-md text-on-surface truncate group-hover:text-secondary transition-colors">Social / Unmoderated</span>
+</div>
+</button>
+<button class="flex flex-col text-left p-1.5 rounded-lg hover:bg-surface-container transition-colors group cursor-pointer" onclick="openSafetyModal('age-requirement')" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Age Requirement</span>
+<span class="material-symbols-outlined text-[14px] text-secondary opacity-60 group-hover:opacity-100 transition-opacity">info</span>
+</div>
+<div class="flex items-center gap-space-xs mt-space-2xs">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified_user</span>
+<span class="font-label-md text-label-md text-on-surface group-hover:text-secondary transition-colors">Rated 16+ Only</span>
+</div>
+</button>
+</div>
+<!-- Guardian Policy Context (Interactive Safe Horizon Mode trigger) -->
+<button class="w-full text-left flex items-center justify-between gap-space-sm mt-space-md p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer group" onclick="openSafetyModal('horizon-mode')" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container flex-shrink-0">family_restroom</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+        Sarah configured <strong class="text-on-surface font-label-md underline decoration-secondary/30 group-hover:decoration-secondary">Safe Horizon Mode</strong> for your school and evening study hours.
+      </p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-secondary opacity-60 group-hover:opacity-100 flex-shrink-0">chevron_right</span>
+</button>
+</div>
+<!-- Interactive Action Buttons -->
+<div class="w-full flex flex-col gap-space-sm mt-space-xl" id="action-zone">
+<!-- Primary Approval Button -->
+<button class="w-full h-13 px-space-lg py-space-md bg-primary-container hover:bg-inverse-surface active:scale-[0.99] text-on-primary rounded-lg font-label-lg text-label-lg shadow-sm flex items-center justify-center gap-space-sm transition-all duration-200" id="request-button" onclick="handleRequestApproval()" type="button">
+<span class="material-symbols-outlined text-[20px] text-tertiary-fixed">send_to_mobile</span>
+<span>Request Approval from Sarah</span>
+</button>
+<!-- Secondary Safe Retreat Button -->
+<button class="w-full h-12 px-space-lg py-space-md bg-surface-container hover:bg-surface-container-high active:scale-[0.99] text-on-secondary-container rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-space-sm transition-colors duration-150" id="safe-retreat-btn" onclick="handleGoBack()" type="button">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+<span>Go Back to Safety</span>
+</button>
+</div>
+<!-- Sent State Notification Banner (Hidden initially) -->
+<div class="hidden w-full mt-space-base p-space-md rounded-xl bg-surface-container-high text-on-surface shadow-sm transition-all transform duration-300" id="confirmation-banner">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-on-tertiary-container text-[24px] mt-0.5 animate-bounce">mark_email_read</span>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-label-lg text-on-surface font-semibold">Prompt Sent to Sarah's iPhone</h3>
+<span class="px-2 py-0.5 rounded-full bg-on-tertiary-container/10 text-on-tertiary-container font-label-sm text-[10px] uppercase font-bold">Live Synced</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs">
+          A high-priority encrypted ping was delivered to Sarah's Parent Dashboard. You will receive an immediate unlock notification once approved.
+        </p>
+<div class="flex items-center gap-2 mt-2 pt-2 border-t border-surface-variant/60 text-body-sm text-[11px] text-secondary">
+<span class="material-symbols-outlined text-[14px]">timer</span>
+<span>Estimated response time: under 2 minutes</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Micro Footer & Audit Telemetry -->
+<div class="mt-space-xl mb-space-base text-center flex flex-col items-center gap-space-2xs">
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span class="font-label-sm text-label-sm tracking-wide">AgeGuard Active Verification Engine</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant/80 text-[11px]">
+      Zero PII Shared • Encrypted Local Vault • Privacy Guaranteed
+    </p>
+</div>
+</div>
+<!-- Expandable Safety Criteria Modal / Drawer -->
+<div class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-end sm:items-center justify-center p-0 sm:p-4" id="safety-modal">
+<div class="bg-surface-container-lowest w-full max-w-md rounded-t-2xl sm:rounded-2xl p-space-base shadow-xl border border-surface-variant/60 transform translate-y-full sm:translate-y-4 transition-transform duration-300" id="safety-modal-card">
+<div class="flex items-center justify-between pb-space-sm border-b border-surface-container">
+<div class="flex items-center gap-2" id="modal-header-container">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container" id="modal-icon">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface" id="modal-title">Safety Criteria</h3>
+</div>
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" onclick="closeSafetyModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="py-space-md text-body-md text-on-surface-variant space-y-3" id="modal-content">
+<!-- Dynamic safety criteria details populated via JS -->
+</div>
+<div class="pt-space-sm flex justify-end">
+<button class="w-full sm:w-auto px-space-lg py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md transition-colors" onclick="closeSafetyModal()" type="button">
+        Got it, thanks
+      </button>
+</div>
+</div>
+</div>
+<!-- Safe Navigation Redirect Overlay -->
+<div class="fixed inset-0 z-50 bg-surface/95 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 flex flex-col items-center justify-center px-gutter-mobile text-center" id="safe-redirect-overlay">
+<div class="w-20 h-20 rounded-full bg-surface-container-high flex items-center justify-center mb-space-base shadow-sm">
+<span class="material-symbols-outlined text-[42px] text-on-tertiary-container animate-pulse">check_circle</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Returning to Safe Space</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xs mb-space-lg">
+    Safely returning you to your approved apps and study home.
+  </p>
+<div class="w-48 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-on-tertiary-container rounded-full w-0 transition-all duration-1000 ease-out" id="progress-bar"></div>
+</div>
+</div>
+<!-- Global Notification Toast for Back Button / Quick Feedback -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none transition-all duration-300 transform -translate-y-2 bg-inverse-surface text-inverse-on-surface px-space-base py-space-sm rounded-full shadow-lg flex items-center gap-2 text-sm" id="feedback-toast">
+<span class="material-symbols-outlined text-[18px] text-tertiary-fixed" id="toast-icon">arrow_back</span>
+<span id="toast-text">Navigating back to previous page...</span>
+</div>
+<script>
+  // 1. Request Approval handler with full animation states
+  function handleRequestApproval() {
+    const btn = document.getElementById('request-button');
+    const banner = document.getElementById('confirmation-banner');
+    
+    // Smooth loading spinner state
+    btn.disabled = true;
+    btn.innerHTML = `
+      <span class="material-symbols-outlined text-[20px] animate-spin">sync</span>
+      <span>Broadcasting to Sarah...</span>
+    `;
+
+    setTimeout(() => {
+      btn.classList.remove('bg-primary-container', 'hover:bg-inverse-surface');
+      btn.classList.add('bg-surface-container-highest', 'text-on-secondary-container', 'shadow-none');
+      btn.innerHTML = `
+        <span class="material-symbols-outlined text-[20px] text-on-tertiary-container">verified</span>
+        <span>Request Sent to Sarah (Pushed to Parent Dashboard)</span>
+      `;
+      
+      banner.classList.remove('hidden');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      
+      // Haptic vibration feedback if available
+      if (navigator.vibrate) {
+        navigator.vibrate([30, 50, 40]);
+      }
+    }, 700);
+  }
+
+  // 2. Go Back to Safety handler with reassuring overlay transition
+  function handleGoBack() {
+    const overlay = document.getElementById('safe-redirect-overlay');
+    const progressBar = document.getElementById('progress-bar');
+    
+    overlay.classList.remove('opacity-0', 'pointer-events-none');
+    overlay.classList.add('opacity-100');
+    
+    setTimeout(() => {
+      progressBar.style.width = '100%';
+    }, 50);
+
+    setTimeout(() => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+        overlay.classList.remove('opacity-100');
+        showToast('Safe return confirmed. Ready for browsing.', 'verified_user');
+      }
+    }, 1200);
+  }
+
+  // 3. Top nav back button with ripple feedback and notification
+  function handleNavBack(e) {
+    const btn = document.getElementById('nav-back-btn');
+    
+    // Quick scale bounce & ripple effect
+    btn.classList.add('scale-90', 'bg-white/20');
+    setTimeout(() => btn.classList.remove('scale-90', 'bg-white/20'), 150);
+    
+    showToast('Returning to Guardian overview...', 'arrow_back');
+    
+    setTimeout(() => {
+      if (window.history.length > 1) {
+        window.history.back();
+      }
+    }, 450);
+  }
+
+  function showToast(message, iconName = 'info') {
+    const toast = document.getElementById('feedback-toast');
+    const textEl = document.getElementById('toast-text');
+    const iconEl = document.getElementById('toast-icon');
+    
+    textEl.textContent = message;
+    iconEl.textContent = iconName;
+    
+    toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-2');
+    toast.classList.add('opacity-100', 'translate-y-0');
+    
+    setTimeout(() => {
+      toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-2');
+      toast.classList.remove('opacity-100', 'translate-y-0');
+    }, 2200);
+  }
+
+  // 4. Safety Criteria expandable modal / accordion logic
+  const safetyCriteriaData = {
+    'classification': {
+      title: 'Classification Criteria',
+      icon: 'groups',
+      html: `
+        <p>This destination is classified as <strong>Social / Unmoderated Stream</strong>.</p>
+        <ul class="list-disc list-inside space-y-1 text-sm pt-1">
+          <li>Unfiltered live peer communications</li>
+          <li>User-generated media without pre-screening</li>
+          <li>External third-party tracking cookies detected</li>
+        </ul>
+        <div class="mt-2 p-2.5 rounded bg-surface-container text-xs text-on-surface-variant">
+          Guardian policies allow bypass upon Sarah's one-tap approval.
+        </div>
+      `
+    },
+    'age-requirement': {
+      title: 'Age Requirement Standard',
+      icon: 'verified_user',
+      html: `
+        <p>This service carries a <strong>16+ Age Standard</strong> under global App Store & Entertainment ratings.</p>
+        <ul class="list-disc list-inside space-y-1 text-sm pt-1">
+          <li>Content flagged for mature themes and unmoderated forums</li>
+          <li>Account creation requires guardian consent for teens under 16</li>
+        </ul>
+        <div class="mt-2 p-2.5 rounded bg-surface-container text-xs text-on-surface-variant">
+          Your profile is currently protected under the Teen Guard Framework.
+        </div>
+      `
+    },
+    'horizon-mode': {
+      title: 'Safe Horizon Mode',
+      icon: 'family_restroom',
+      html: `
+        <p><strong>Safe Horizon Mode</strong> is an active timetable rule created by Sarah.</p>
+        <ul class="list-disc list-inside space-y-1 text-sm pt-1">
+          <li>Active during school and evening study periods (Mon–Fri, 3:30 PM – 8:30 PM)</li>
+          <li>Focuses bandwidth on educational tools and whitelisted research</li>
+          <li>Temporarily defers streaming, gaming, and unmoderated social platforms</li>
+        </ul>
+        <div class="mt-2 p-2.5 rounded bg-surface-container text-xs text-on-surface-variant">
+          Sarah can grant a 30-minute study break pass at any time.
+        </div>
+      `
+    }
+  };
+
+  function openSafetyModal(type) {
+    const data = safetyCriteriaData[type];
+    if (!data) return;
+
+    document.getElementById('modal-title').textContent = data.title;
+    document.getElementById('modal-icon').innerHTML = `<span class="material-symbols-outlined text-[18px]">${data.icon}</span>`;
+    document.getElementById('modal-content').innerHTML = data.html;
+
+    const modal = document.getElementById('safety-modal');
+    const card = document.getElementById('safety-modal-card');
+
+    modal.classList.remove('opacity-0', 'pointer-events-none');
+    modal.classList.add('opacity-100');
+    card.classList.remove('translate-y-full', 'sm:translate-y-4');
+    card.classList.add('translate-y-0');
+  }
+
+  function closeSafetyModal() {
+    const modal = document.getElementById('safety-modal');
+    const card = document.getElementById('safety-modal-card');
+
+    card.classList.remove('translate-y-0');
+    card.classList.add('translate-y-full', 'sm:translate-y-4');
+    modal.classList.remove('opacity-100');
+    modal.classList.add('opacity-0', 'pointer-events-none');
+  }
+
+  // Click outside to close modal
+  document.getElementById('safety-modal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeSafetyModal();
+    }
+  });
+</script></main></body></html>

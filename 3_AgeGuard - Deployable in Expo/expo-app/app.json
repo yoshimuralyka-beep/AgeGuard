@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "AgeGuard",
+    "slug": "ageguard-parental-control",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f8f9ff",
+    "splash": {
+      "backgroundColor": "#0b192c"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ageguard.family",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "AgeGuard uses Face ID to verify your parent identity before changing safety settings."
+      }
+    },
+    "android": {
+      "package": "com.ageguard.family",
+      "adaptiveIcon": {
+        "backgroundColor": "#0b192c"
+      },
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT"
+      ]
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow AgeGuard to verify your parent identity with Face ID."
+        }
+      ]
+    ]
+  }
+}

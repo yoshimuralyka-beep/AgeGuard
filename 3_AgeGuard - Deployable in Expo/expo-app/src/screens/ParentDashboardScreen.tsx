@@ -1,0 +1,1834 @@
+import React, { useState } from 'react';
+import {
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getChildAvatarSource } from '../assets';
+import { AppHeader } from '../components/AppHeader';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ContentCheckerCard } from '../components/ContentCheckerCard';
+import { MaterialIcon } from '../components/MaterialIcon';
+import { NavigationBar } from '../components/NavigationBar';
+import { useApp } from '../context/AppContext';
+import { COLORS, FONTS, SHADOWS } from '../theme';
+
+type PendingControlConfirm =
+  | { type: 'tamper'; nextArmed: boolean }
+  | { type: 'bedtime'; nextActive: boolean }
+  | { type: 'internet'; nextPaused: boolean }
+  | null;
+
+export const ParentDashboardScreen: React.FC = () => {
+  const {
+    navigate,
+    setSelectedChild,
+    childProfiles,
+    guardianAccount,
+    tamperLockArmed,
+    setTamperLockArmed,
+    bedtimeActive,
+    setBedtimeActive,
+    netPaused,
+    setNetPaused,
+    mayaRequestStatus,
+    setMayaRequestStatus,
+    notificationsRead,
+    setNotificationsRead,
+    lockedChildren,
+    pushActivity,
+    removeActivityById,
+    ensureParentAuthorized,
+    showToast,
+  } = useApp();
+
+  const insets = useSafeAreaInsets();
+  const childList = Object.values(childProfiles);
+  const mayaProfile = childProfiles.Maya || childList[0];
+
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [confirmRequestChoice, setConfirmRequestChoice] = useState<
+    'approved_30m' | 'whitelisted' | 'denied' | null
+  >(null);
+  const [pendingControl, setPendingControl] = useState<PendingControlConfirm>(null);
+
+  const [syncing, setSyncing] = useState(false);
+  const [lastSyncedLabel, setLastSyncedLabel] = useState('Checked 2 mins ago');
+  const [summaryFilterIdx, setSummaryFilterIdx] = useState(0);
+
+  const summaryRanges = [
+    { label: 'Today', blocked: '3', hours: '2.5 hrs', safetyLabel: 'All Safe' },
+    { label: 'Past 7 Days', blocked: '19', hours: '16.4 hrs', safetyLabel: 'All Safe' },
+    { label: 'Past 30 Days', blocked: '74', hours: '68.0 hrs', safetyLabel: 'All Safe' },
+  ];
+  const currentSummary = summaryRanges[summaryFilterIdx];
+
+  const hourlyBars = [
+    { label: '8 AM', pct: 20, detail: '8 AM: 12 mins on school apps' },
+    { label: '9 AM', pct: 15, detail: '9 AM: 9 mins on school portal' },
+    { label: '10 AM', pct: 10, detail: '10 AM: 6 mins light activity' },
+    { label: '11 AM', pct: 25, detail: '11 AM: 15 mins reading & math' },
+    { label: '12 PM', pct: 40, detail: '12 PM: 24 mins lunch video break' },
+    { label: '2 PM', pct: 75, detail: '2 PM: 45 mins on Khan Academy' },
+    { label: '4 PM', pct: 90, detail: '4 PM: 54 mins homework & games' },
+    { label: '5 PM', pct: 60, detail: '5 PM: 36 mins supervised play' },
+    { label: '6 PM', pct: 35, detail: '6 PM: 21 mins family reading' },
+    { label: 'Now', pct: 15, detail: 'Right now: 9 mins active' },
+  ];
+
+  const handleSync = () => {
+    setSyncing(true);
+    setLastSyncedLabel('Checking devices...');
+    setTimeout(() => {
+      setSyncing(false);
+      setLastSyncedLabel('Updated just now');
+      showToast('All child devices are up to date and protected', 'cloud_done', 'success');
+    }, 600);
+  };
+
+  const applyRequestDecision = (status: 'approved_30m' | 'whitelisted' | 'denied') => {
+    if (!ensureParentAuthorized()) return;
+    const prevStatus = mayaRequestStatus;
+    const prevRead = notificationsRead;
+    const mayaFirst = mayaProfile.name.split(' ')[0];
+
+    setMayaRequestStatus(status);
+    setNotificationsRead(true);
+    setConfirmRequestChoice(null);
+    setReviewModalOpen(false);
+
+    const createdActivityId = pushActivity({
+      title: 'YouTube Kids: Cosmic Crafting',
+      category: 'Permission Decision',
+      childId: mayaProfile.id,
+      childName: mayaFirst,
+      status: status === 'denied' ? 'blocked' : 'allowed',
+      icon: 'smart_display',
+      badgeText:
+        status === 'approved_30m'
+          ? 'Allowed for 30 mins'
+          : status === 'whitelisted'
+          ? 'Always Allowed by You'
+          : undefined,
+      metaRight: status === 'denied' ? 'Declined by you' : 'Approved by you',
+      alertTitle: status === 'denied' ? 'Declined by parent' : undefined,
+      alertDescription:
+        status === 'denied'
+          ? 'Your child cannot access this video channel unless you allow it later.'
+          : undefined,
+    });
+
+    const msg =
+      status === 'approved_30m'
+        ? `Allowed "Cosmic Crafting" for ${mayaFirst} (30 mins).`
+        : status === 'whitelisted'
+        ? `"Cosmic Crafting" saved as allowed for ${mayaFirst}.`
+        : `Request declined for ${mayaFirst}.`;
+
+    showToast(
+      msg,
+      status === 'denied' ? 'block' : 'check_circle',
+      status === 'denied' ? 'default' : 'success',
+      {
+        label: 'UNDO',
+        onUndo: () => {
+          setMayaRequestStatus(prevStatus);
+          setNotificationsRead(prevRead);
+          removeActivityById(createdActivityId);
+          showToast('Previous request decision restored.', 'undo', 'success');
+        },
+      }
+    );
+  };
+
+  const executeControlConfirm = () => {
+    if (!pendingControl) return;
+    if (!ensureParentAuthorized()) {
+      setPendingControl(null);
+      return;
+    }
+
+    if (pendingControl.type === 'tamper') {
+      const prev = tamperLockArmed;
+      const next = pendingControl.nextArmed;
+      setTamperLockArmed(next);
+      setPendingControl(null);
+      showToast(
+        next ? 'Settings protection turned on.' : 'Settings protection turned off.',
+        next ? 'lock_person' : 'lock_open_right',
+        next ? 'success' : 'default',
+        {
+          label: 'UNDO',
+          onUndo: () => {
+            setTamperLockArmed(prev);
+            showToast(
+              `Settings protection restored to ${prev ? 'On' : 'Off'}.`,
+              'undo',
+              'success'
+            );
+          },
+        }
+      );
+      return;
+    }
+
+    if (pendingControl.type === 'bedtime') {
+      const prev = bedtimeActive;
+      const next = pendingControl.nextActive;
+      setBedtimeActive(next);
+      setPendingControl(null);
+      showToast(
+        next
+          ? 'Bedtime Mode turned on now.'
+          : 'Bedtime Mode returned to 8:30 PM schedule.',
+        'nights_stay',
+        'success',
+        {
+          label: 'UNDO',
+          onUndo: () => {
+            setBedtimeActive(prev);
+            showToast('Previous Bedtime Mode setting restored.', 'undo', 'success');
+          },
+        }
+      );
+      return;
+    }
+
+    if (pendingControl.type === 'internet') {
+      const prev = netPaused;
+      const next = pendingControl.nextPaused;
+      setNetPaused(next);
+      setPendingControl(null);
+      showToast(
+        next ? 'Family internet paused.' : 'Family internet turned back on.',
+        next ? 'wifi_off' : 'wifi',
+        next ? 'danger' : 'success',
+        {
+          label: 'UNDO',
+          onUndo: () => {
+            setNetPaused(prev);
+            showToast(
+              prev ? 'Internet pause restored.' : 'Internet connection restored.',
+              'undo',
+              'success'
+            );
+          },
+        }
+      );
+    }
+  };
+
+  const guardianFirstName = guardianAccount.name.split(' ')[0];
+  const anyDeviceLocked = Object.values(lockedChildren).some(Boolean);
+
+  return (
+    <View style={styles.root}>
+      <AppHeader title="AgeGuard" subtitle="Family Safety" />
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* 1. Greeting & Protection Pill */}
+        <View style={styles.greetingRow}>
+          <View style={styles.greetingTextWrap}>
+            <Text style={styles.greetingTitle}>Hello, {guardianFirstName}</Text>
+            <Text style={styles.greetingSubtitle}>
+              {netPaused
+                ? 'Internet is paused on all child devices right now.'
+                : 'All family safety protections are turned on and working.'}
+            </Text>
+          </View>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() =>
+              showToast(
+                `Protection is active for ${childList.length} ${
+                  childList.length === 1 ? 'child' : 'children'
+                }.`,
+                'verified_user',
+                'success'
+              )
+            }
+            style={styles.protectedBadge}
+          >
+            <MaterialIcon name="verified_user" size={17} color={COLORS.emerald800} />
+            <Text style={styles.protectedBadgeText}>Protected</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Hero Protection Status Card */}
+        <View
+          style={[
+            styles.heroCard,
+            { backgroundColor: netPaused ? COLORS.red950 : COLORS.primaryContainer },
+          ]}
+        >
+          <View style={styles.heroGlow} />
+          <View style={styles.heroTopRow}>
+            <View style={styles.heroTextCol}>
+              <View style={styles.heroTagRow}>
+                <MaterialIcon
+                  name={netPaused ? 'wifi_off' : 'shield'}
+                  size={16}
+                  color={COLORS.tertiaryFixedDim}
+                />
+                <Text style={styles.heroTagText}>
+                  {netPaused ? 'Internet Paused by You' : 'Protection Turned On'}
+                </Text>
+              </View>
+              <Text style={styles.heroHeading}>
+                {netPaused
+                  ? `Internet is turned off for all ${childList.length} children`
+                  : `All ${childList.length} ${
+                      childList.length === 1 ? 'child is' : 'children are'
+                    } protected today`}
+              </Text>
+              <Text style={styles.heroDesc}>
+                {netPaused
+                  ? 'Your children cannot browse websites or open online games until you turn internet back on below.'
+                  : anyDeviceLocked
+                  ? 'Age filters are active, and one child device is currently locked by you.'
+                  : 'Your children’s age limits, safe web search, and app blockers are turned on.'}
+              </Text>
+            </View>
+            <View style={styles.heroIconBox}>
+              <MaterialIcon
+                name={netPaused ? 'pause_circle' : 'verified_user'}
+                size={32}
+                color={COLORS.tertiaryFixedDim}
+              />
+            </View>
+          </View>
+
+          <View style={styles.heroFooter}>
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={handleSync}
+              style={styles.syncBtn}
+            >
+              <MaterialIcon
+                name="sync"
+                size={16}
+                color={syncing ? '#ffffff' : COLORS.tertiaryFixedDim}
+              />
+              <Text style={styles.syncText}>{lastSyncedLabel}</Text>
+            </TouchableOpacity>
+            <View style={styles.sampleNoticeRow}>
+              <MaterialIcon name="info" size={14} color="rgba(255,255,255,0.75)" />
+              <Text style={styles.sampleNoticeText}>Sample family data shown</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* 2. Urgent Permission Request Card */}
+        {mayaRequestStatus === 'pending' ? (
+          <View style={styles.urgentAlertCard}>
+            <View style={styles.urgentTopRow}>
+              <View style={styles.amberIconBox}>
+                <MaterialIcon name="pending_actions" size={22} color={COLORS.amber800} />
+              </View>
+              <View style={styles.urgentTextCol}>
+                <View style={styles.waitingChip}>
+                  <MaterialIcon name="schedule" size={13} color={COLORS.amber950} />
+                  <Text style={styles.waitingChipText}>Waiting for Your Approval</Text>
+                </View>
+                <Text style={styles.urgentTitle}>
+                  {mayaProfile?.name.split(' ')[0] || 'Maya'} asked to watch a YouTube Kids channel
+                </Text>
+                <Text style={styles.urgentDesc}>
+                  Channel: &quot;Cosmic Crafting&quot; (Science &amp; DIY crafts) · Asked 12 mins ago
+                </Text>
+              </View>
+            </View>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => {
+                if (!ensureParentAuthorized()) return;
+                setConfirmRequestChoice(null);
+                setReviewModalOpen(true);
+              }}
+              style={styles.reviewBtn}
+            >
+              <Text style={styles.reviewBtnText}>Review Request</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.resolvedAlertCard}>
+            <View style={styles.resolvedLeft}>
+              <View style={styles.resolvedIconBox}>
+                <MaterialIcon name="check_circle" size={20} color={COLORS.emerald700} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.resolvedTitle}>No requests waiting right now</Text>
+                <Text numberOfLines={1} style={styles.resolvedDesc}>
+                  {mayaRequestStatus === 'approved_30m'
+                    ? `${mayaProfile?.name.split(' ')[0] || 'Maya'} has 30 mins for "Cosmic Crafting"`
+                    : mayaRequestStatus === 'whitelisted'
+                    ? `"Cosmic Crafting" is allowed for ${mayaProfile?.name.split(' ')[0] || 'Maya'}`
+                    : `You declined "Cosmic Crafting" for ${mayaProfile?.name.split(' ')[0] || 'Maya'}`}
+                </Text>
+              </View>
+            </View>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                if (!ensureParentAuthorized()) return;
+                setConfirmRequestChoice(null);
+                setReviewModalOpen(true);
+              }}
+              style={styles.changeDecisionBtn}
+            >
+              <Text style={styles.changeDecisionText}>Change</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* 3. Your Children Section */}
+        <View style={styles.sectionBlock}>
+          <View style={styles.sectionHeaderRow}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.sectionTitle}>Your Children</Text>
+              <Text style={styles.sectionSubtitle}>
+                Tap a child to change their age limits, allowed apps, or screen time.
+              </Text>
+            </View>
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => {
+                setSelectedChild(childList[0]?.id || 'Leo');
+                navigate('profiles', 'push');
+              }}
+              style={styles.manageAllBtn}
+            >
+              <Text style={styles.manageAllText}>Manage All</Text>
+              <MaterialIcon name="chevron_right" size={16} color={COLORS.secondary} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.childCardsList}>
+            {childList.map((child) => {
+              const firstName = child.name.split(' ')[0];
+              const isLocked = Boolean(lockedChildren[child.id]);
+              const hasPending = child.id === 'Maya' && mayaRequestStatus === 'pending';
+
+              return (
+                <TouchableOpacity
+                  key={child.id}
+                  activeOpacity={0.85}
+                  onPress={() => {
+                    setSelectedChild(child.id);
+                    navigate('profiles', 'push');
+                  }}
+                  style={styles.childCard}
+                >
+                  <View style={styles.childCardTop}>
+                    <View style={styles.childIdentity}>
+                      <Image
+                        source={getChildAvatarSource(child.avatar, child.age)}
+                        style={styles.childAvatar}
+                      />
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <View style={styles.childNameRow}>
+                          <Text numberOfLines={1} style={styles.childName}>
+                            {firstName}
+                          </Text>
+                          <Text style={styles.childAgeGrade}>
+                            Age {child.age} · {child.grade}
+                          </Text>
+                        </View>
+                        <Text numberOfLines={1} style={styles.childTier}>
+                          {child.tier}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View
+                      style={[
+                        styles.childStatusPill,
+                        isLocked ? styles.childStatusLocked : styles.childStatusOk,
+                      ]}
+                    >
+                      <MaterialIcon
+                        name={isLocked ? 'lock' : 'check_circle'}
+                        size={13}
+                        color={isLocked ? COLORS.red700 : COLORS.emerald800}
+                      />
+                      <Text
+                        style={[
+                          styles.childStatusText,
+                          { color: isLocked ? COLORS.red700 : COLORS.emerald800 },
+                        ]}
+                      >
+                        {isLocked ? 'Locked' : 'Protected'}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.screenTimeBlock}>
+                    <View style={styles.screenTimeLabels}>
+                      <Text style={styles.screenTimeLeft}>Screen time today</Text>
+                      <Text style={styles.screenTimeRight}>
+                        {child.screenTimeUsedLabel}{' '}
+                        <Text style={styles.screenTimeLimit}>
+                          of {child.screenTimeLimitLabel}
+                        </Text>
+                      </Text>
+                    </View>
+                    <View style={styles.progressTrack}>
+                      <View
+                        style={[
+                          styles.progressBar,
+                          {
+                            width: `${child.screenTimePct}%`,
+                            backgroundColor:
+                              child.id === 'Maya'
+                                ? COLORS.secondary
+                                : COLORS.onTertiaryContainer,
+                          },
+                        ]}
+                      />
+                    </View>
+                  </View>
+
+                  <View style={styles.childFooter}>
+                    {hasPending ? (
+                      <View style={styles.childFooterLeft}>
+                        <MaterialIcon
+                          name="pending_actions"
+                          size={16}
+                          color={COLORS.amber800}
+                        />
+                        <Text style={styles.pendingWarnText}>
+                          1 request waiting · {child.linkedAccounts.length} accounts
+                        </Text>
+                      </View>
+                    ) : (
+                      <View style={styles.childFooterLeft}>
+                        <MaterialIcon
+                          name="shield"
+                          size={16}
+                          color={COLORS.onTertiaryContainer}
+                        />
+                        <Text style={styles.accountsCountText}>
+                          {child.linkedAccounts.length} connected{' '}
+                          {child.linkedAccounts.length === 1 ? 'account' : 'accounts'}
+                        </Text>
+                      </View>
+                    )}
+                    <View style={styles.manageLink}>
+                      <Text style={styles.manageLinkText}>Manage</Text>
+                      <MaterialIcon name="chevron_right" size={16} color={COLORS.secondary} />
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Content Checker */}
+        <ContentCheckerCard />
+
+        {/* Quick Safety Controls */}
+        <View style={styles.sectionBlock}>
+          <View>
+            <Text style={styles.sectionTitle}>Quick Safety Controls</Text>
+            <Text style={styles.sectionSubtitle}>
+              Applies to all devices in your home.
+            </Text>
+          </View>
+
+          <View style={styles.quickGrid}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => {
+                if (!ensureParentAuthorized()) return;
+                setPendingControl({ type: 'tamper', nextArmed: !tamperLockArmed });
+              }}
+              style={styles.quickCard}
+            >
+              <View style={styles.quickCardTop}>
+                <MaterialIcon
+                  name="lock_person"
+                  size={23}
+                  color={
+                    tamperLockArmed ? COLORS.onTertiaryContainer : COLORS.onSurfaceVariant
+                  }
+                />
+                <View
+                  style={[
+                    styles.miniSwitch,
+                    tamperLockArmed ? styles.miniSwitchTeal : styles.miniSwitchOff,
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.miniKnob,
+                      tamperLockArmed ? styles.miniKnobOn : styles.miniKnobOff,
+                    ]}
+                  />
+                </View>
+              </View>
+              <View>
+                <Text style={styles.quickCardTitle}>Protect Settings</Text>
+                <Text
+                  style={[
+                    styles.quickCardStatus,
+                    {
+                      color: tamperLockArmed
+                        ? COLORS.onTertiaryContainer
+                        : COLORS.onSurfaceVariant,
+                    },
+                  ]}
+                >
+                  {tamperLockArmed ? 'On · Protected' : 'Turned Off'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => {
+                if (!ensureParentAuthorized()) return;
+                setPendingControl({ type: 'bedtime', nextActive: !bedtimeActive });
+              }}
+              style={styles.quickCard}
+            >
+              <View style={styles.quickCardTop}>
+                <MaterialIcon
+                  name="nights_stay"
+                  size={23}
+                  color={
+                    bedtimeActive ? COLORS.onTertiaryContainer : COLORS.secondary
+                  }
+                />
+                <View
+                  style={[
+                    styles.miniSwitch,
+                    bedtimeActive ? styles.miniSwitchNavy : styles.miniSwitchOff,
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.miniKnob,
+                      bedtimeActive ? styles.miniKnobOn : styles.miniKnobOff,
+                    ]}
+                  />
+                </View>
+              </View>
+              <View>
+                <Text style={styles.quickCardTitle}>Bedtime Mode</Text>
+                <Text
+                  style={[
+                    styles.quickCardStatus,
+                    {
+                      color: bedtimeActive
+                        ? COLORS.onTertiaryContainer
+                        : COLORS.onSurfaceVariant,
+                    },
+                  ]}
+                >
+                  {bedtimeActive ? 'On Now' : 'At 8:30 PM'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => {
+                if (!ensureParentAuthorized()) return;
+                setPendingControl({ type: 'internet', nextPaused: !netPaused });
+              }}
+              style={[
+                styles.quickCardDark,
+                {
+                  backgroundColor: netPaused ? COLORS.error : COLORS.primaryContainer,
+                },
+              ]}
+            >
+              <View style={styles.quickCardTop}>
+                <MaterialIcon
+                  name={netPaused ? 'wifi' : 'wifi_off'}
+                  size={23}
+                  color={netPaused ? '#ffffff' : COLORS.tertiaryFixedDim}
+                />
+                <View
+                  style={[
+                    styles.statusChipMini,
+                    {
+                      backgroundColor: netPaused
+                        ? '#ffffff'
+                        : 'rgba(255,255,255,0.16)',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.statusChipMiniText,
+                      { color: netPaused ? COLORS.error : '#ffffff' },
+                    ]}
+                  >
+                    {netPaused ? 'PAUSED' : 'ACTIVE'}
+                  </Text>
+                </View>
+              </View>
+              <View>
+                <Text style={styles.quickCardTitleDark}>
+                  {netPaused ? 'Resume Internet' : 'Pause All Internet'}
+                </Text>
+                <Text style={styles.quickCardSubDark}>
+                  {netPaused
+                    ? 'Tap to restore Wi-Fi & data'
+                    : 'Stops Wi-Fi & data for dinner or homework'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Family Safety Summary */}
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryHeader}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.sectionTitle}>Family Safety Summary</Text>
+              <Text style={styles.sectionSubtitle}>
+                Easy overview of screen time and blocked items
+              </Text>
+            </View>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                const nextIdx = (summaryFilterIdx + 1) % summaryRanges.length;
+                setSummaryFilterIdx(nextIdx);
+                showToast(
+                  `Showing summary for: ${summaryRanges[nextIdx].label}`,
+                  'calendar_today'
+                );
+              }}
+              style={styles.rangeFilterBtn}
+            >
+              <Text style={styles.rangeFilterText}>{currentSummary.label}</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.metricsRow}>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() =>
+                showToast(
+                  `${currentSummary.blocked} unsafe websites or apps were blocked automatically.`
+                )
+              }
+              style={[styles.metricTile, styles.metricTileBlocked]}
+            >
+              <View style={styles.metricLabelRow}>
+                <MaterialIcon name="block" size={13} color={COLORS.red900} />
+                <Text style={[styles.metricLabel, { color: COLORS.red900 }]}>Blocked</Text>
+              </View>
+              <Text style={styles.metricValue}>{currentSummary.blocked}</Text>
+              <Text style={[styles.metricUnit, { color: COLORS.red800 }]}>unsafe items</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() =>
+                showToast(`Total family screen time: ${currentSummary.hours}`)
+              }
+              style={[styles.metricTile, styles.metricTileTime]}
+            >
+              <View style={styles.metricLabelRow}>
+                <MaterialIcon
+                  name="schedule"
+                  size={13}
+                  color={COLORS.onSurfaceVariant}
+                />
+                <Text style={[styles.metricLabel, { color: COLORS.onSurfaceVariant }]}>
+                  Screen Time
+                </Text>
+              </View>
+              <Text style={styles.metricValue}>{currentSummary.hours}</Text>
+              <Text style={[styles.metricUnit, { color: COLORS.onSurfaceVariant }]}>
+                total used
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() =>
+                showToast(
+                  'All age rules and web filters are working normally.',
+                  'check_circle',
+                  'success'
+                )
+              }
+              style={[styles.metricTile, styles.metricTileSafe]}
+            >
+              <View style={styles.metricLabelRow}>
+                <MaterialIcon name="verified" size={13} color={COLORS.emerald900} />
+                <Text style={[styles.metricLabel, { color: COLORS.emerald900 }]}>
+                  Protection
+                </Text>
+              </View>
+              <Text style={[styles.metricValue, { fontSize: 17, color: COLORS.emerald800 }]}>
+                {currentSummary.safetyLabel}
+              </Text>
+              <Text style={[styles.metricUnit, { color: COLORS.emerald800 }]}>active</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.chartSection}>
+            <View style={styles.chartHeaderRow}>
+              <Text style={styles.chartCaption}>
+                When devices were used today (tap any bar)
+              </Text>
+              <Text style={styles.chartPeak}>Busiest: 4:00 PM</Text>
+            </View>
+            <View style={styles.barsContainer}>
+              {hourlyBars.map((bar) => (
+                <TouchableOpacity
+                  key={bar.label}
+                  activeOpacity={0.75}
+                  onPress={() => showToast(bar.detail, 'bar_chart')}
+                  style={styles.barSlot}
+                >
+                  <View
+                    style={[
+                      styles.barFill,
+                      {
+                        height: `${bar.pct}%`,
+                        backgroundColor:
+                          bar.pct >= 90
+                            ? COLORS.onTertiaryContainer
+                            : bar.pct >= 60
+                            ? COLORS.secondary
+                            : COLORS.surfaceContainer,
+                      },
+                    ]}
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+            <View style={styles.chartAxisRow}>
+              <Text style={styles.chartAxisText}>8 AM</Text>
+              <Text style={styles.chartAxisText}>12 PM</Text>
+              <Text style={styles.chartAxisText}>4 PM</Text>
+              <Text style={styles.chartAxisText}>Now</Text>
+            </View>
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* Review Request Bottom Sheet Modal */}
+      <Modal
+        visible={reviewModalOpen && Boolean(mayaProfile)}
+        transparent
+        animationType="slide"
+        statusBarTranslucent
+        onRequestClose={() => {
+          setConfirmRequestChoice(null);
+          setReviewModalOpen(false);
+        }}
+      >
+        <Pressable
+          style={styles.sheetBackdrop}
+          onPress={() => {
+            setConfirmRequestChoice(null);
+            setReviewModalOpen(false);
+          }}
+        >
+          <Pressable
+            style={[
+              styles.sheetCard,
+              { paddingBottom: Math.max(insets.bottom + 12, 24) },
+            ]}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={styles.sheetHeader}>
+              <View style={styles.sheetTitleRow}>
+                <View style={styles.sheetIconBox}>
+                  <MaterialIcon name="smart_display" size={22} color={COLORS.amber700} />
+                </View>
+                <View>
+                  <Text style={styles.sheetTitle}>Parent Permission Request</Text>
+                  <Text style={styles.sheetSub}>
+                    From {mayaProfile?.name.split(' ')[0]} ({mayaProfile?.device})
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => {
+                  setConfirmRequestChoice(null);
+                  setReviewModalOpen(false);
+                }}
+                style={styles.closeBtn}
+              >
+                <MaterialIcon name="close" size={20} color={COLORS.onSurfaceVariant} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.requestDetailBox}>
+              <View style={styles.requestDetailTop}>
+                <Text style={styles.requestLabel}>YouTube Kids Channel</Text>
+                <View style={styles.requestTag}>
+                  <Text style={styles.requestTagText}>
+                    {mayaRequestStatus === 'pending' ? 'Waiting for you' : 'Already decided'}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.requestChannelTitle}>
+                &quot;Cosmic Crafting&quot; · Ep. 14 DIY Nebula Lanterns
+              </Text>
+              <View style={styles.requestSafeRow}>
+                <MaterialIcon name="verified" size={16} color={COLORS.emerald800} />
+                <Text style={styles.requestSafeText}>
+                  Kids science &amp; craft channel · Suitable for ages 6+
+                </Text>
+              </View>
+            </View>
+
+            {confirmRequestChoice ? (
+              <View style={styles.confirmBox}>
+                <Text style={styles.confirmTitle}>Are you sure?</Text>
+                <Text style={styles.confirmBody}>
+                  {confirmRequestChoice === 'approved_30m'
+                    ? `${mayaProfile?.name.split(' ')[0]} will be able to watch "Cosmic Crafting" for 30 minutes, then it will lock again.`
+                    : confirmRequestChoice === 'whitelisted'
+                    ? `"Cosmic Crafting" will be added to ${mayaProfile?.name.split(' ')[0]}'s always-allowed list.`
+                    : `${mayaProfile?.name.split(' ')[0]} will be told this channel is blocked for now.`}
+                </Text>
+                <View style={styles.confirmBtnRow}>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => setConfirmRequestChoice(null)}
+                    style={styles.confirmCancelBtn}
+                  >
+                    <Text style={styles.confirmCancelText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => applyRequestDecision(confirmRequestChoice)}
+                    style={[
+                      styles.confirmOkBtn,
+                      {
+                        backgroundColor:
+                          confirmRequestChoice === 'denied'
+                            ? COLORS.red600
+                            : COLORS.primaryContainer,
+                      },
+                    ]}
+                  >
+                    <Text style={styles.confirmOkText}>
+                      {confirmRequestChoice === 'denied' ? 'Yes, Deny' : 'Yes, Confirm'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ) : (
+              <View style={styles.choiceList}>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => setConfirmRequestChoice('approved_30m')}
+                  style={styles.choiceBtnNavy}
+                >
+                  <MaterialIcon name="timer" size={18} color="#ffffff" />
+                  <Text style={styles.choiceBtnTextWhite}>Allow for 30 Minutes Only</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => setConfirmRequestChoice('whitelisted')}
+                  style={styles.choiceBtnTeal}
+                >
+                  <MaterialIcon name="check_circle" size={18} color="#ffffff" />
+                  <Text style={styles.choiceBtnTextWhite}>Always Allow This Channel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => setConfirmRequestChoice('denied')}
+                  style={styles.choiceBtnDeny}
+                >
+                  <MaterialIcon name="block" size={18} color={COLORS.error} />
+                  <Text style={styles.choiceBtnTextDeny}>Say No (Keep Blocked)</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingControl)}
+        title={
+          pendingControl?.type === 'tamper'
+            ? pendingControl.nextArmed
+              ? 'Turn On Settings Protection?'
+              : 'Turn Off Settings Protection?'
+            : pendingControl?.type === 'bedtime'
+            ? pendingControl.nextActive
+              ? 'Turn On Bedtime Mode Now?'
+              : 'Return Bedtime Mode to Schedule?'
+            : pendingControl?.nextPaused
+            ? 'Pause All Family Internet?'
+            : 'Turn Internet Back On?'
+        }
+        message={
+          pendingControl?.type === 'tamper'
+            ? pendingControl.nextArmed
+              ? 'This will prevent children from modifying or deleting AgeGuard settings.'
+              : 'If you turn this off, your children may be able to change settings or remove AgeGuard.'
+            : pendingControl?.type === 'bedtime'
+            ? pendingControl.nextActive
+              ? 'Non-school apps and games will pause right now across your children’s devices.'
+              : 'Apps and games will follow your normal 8:30 PM bedtime schedule again.'
+            : pendingControl?.nextPaused
+            ? 'All websites, videos, and online games on your children’s devices will stop immediately.'
+            : 'Your children will be able to use approved websites and apps again under their normal age limits.'
+        }
+        confirmLabel={
+          pendingControl?.type === 'tamper' && !pendingControl.nextArmed
+            ? 'Turn Off Protection'
+            : pendingControl?.type === 'internet' && pendingControl.nextPaused
+            ? 'Pause Internet'
+            : 'Confirm'
+        }
+        destructive={
+          (pendingControl?.type === 'tamper' && !pendingControl.nextArmed) ||
+          (pendingControl?.type === 'internet' && pendingControl.nextPaused)
+        }
+        onConfirm={executeControlConfirm}
+        onCancel={() => setPendingControl(null)}
+      />
+
+      <NavigationBar activeTab="dashboard" />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  scroll: {
+    flex: 1,
+    backgroundColor: COLORS.surface,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 18,
+    paddingBottom: 32,
+    gap: 18,
+  },
+  greetingRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  greetingTextWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  greetingTitle: {
+    fontFamily: FONTS.displayBold,
+    fontSize: 25,
+    color: COLORS.onSurface,
+    letterSpacing: -0.4,
+  },
+  greetingSubtitle: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 13,
+    color: COLORS.onSurfaceVariant,
+    marginTop: 2,
+    lineHeight: 18,
+  },
+  protectedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.emerald50,
+    borderWidth: 1,
+    borderColor: COLORS.emerald200,
+    flexShrink: 0,
+  },
+  protectedBadgeText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    color: COLORS.emerald800,
+  },
+  heroCard: {
+    borderRadius: 18,
+    padding: 18,
+    overflow: 'hidden',
+    position: 'relative',
+    ...SHADOWS.md,
+  },
+  heroGlow: {
+    position: 'absolute',
+    right: -30,
+    top: -30,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: 'rgba(12, 148, 136, 0.16)',
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  heroTextCol: {
+    flex: 1,
+    gap: 6,
+  },
+  heroTagRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  heroTagText: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 12,
+    color: COLORS.tertiaryFixedDim,
+  },
+  heroHeading: {
+    fontFamily: FONTS.displaySemiBold,
+    fontSize: 18,
+    lineHeight: 24,
+    color: '#ffffff',
+  },
+  heroDesc: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 12.5,
+    lineHeight: 18,
+    color: COLORS.onPrimaryContainer,
+  },
+  heroIconBox: {
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  heroFooter: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  syncBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 32,
+  },
+  syncText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 12,
+    color: COLORS.onPrimaryContainer,
+  },
+  sampleNoticeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  sampleNoticeText: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.75)',
+  },
+  urgentAlertCard: {
+    borderRadius: 18,
+    padding: 16,
+    backgroundColor: COLORS.amber50,
+    borderWidth: 1,
+    borderColor: COLORS.amber200,
+    gap: 12,
+    ...SHADOWS.sm,
+  },
+  urgentTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  amberIconBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: COLORS.amber100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  urgentTextCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  waitingChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    backgroundColor: 'rgba(253, 230, 138, 0.7)',
+  },
+  waitingChipText: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 11,
+    color: COLORS.amber950,
+  },
+  urgentTitle: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 14,
+    color: COLORS.onSurface,
+    lineHeight: 19,
+  },
+  urgentDesc: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 12,
+    color: COLORS.onSurfaceVariant,
+    lineHeight: 17,
+  },
+  reviewBtn: {
+    minHeight: 44,
+    borderRadius: 12,
+    backgroundColor: COLORS.primaryContainer,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+  },
+  reviewBtnText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 13.5,
+    color: '#ffffff',
+  },
+  resolvedAlertCard: {
+    borderRadius: 16,
+    padding: 14,
+    backgroundColor: COLORS.surfaceContainerLowest,
+    borderWidth: 1,
+    borderColor: COLORS.surfaceContainer,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    ...SHADOWS.xs,
+  },
+  resolvedLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+    minWidth: 0,
+  },
+  resolvedIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: COLORS.emerald50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  resolvedTitle: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 13,
+    color: COLORS.onSurface,
+  },
+  resolvedDesc: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 12,
+    color: COLORS.onSurfaceVariant,
+    marginTop: 1,
+  },
+  changeDecisionBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: COLORS.surfaceContainer,
+  },
+  changeDecisionText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    color: COLORS.onSurface,
+  },
+  sectionBlock: {
+    gap: 12,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  sectionTitle: {
+    fontFamily: FONTS.displayBold,
+    fontSize: 17.5,
+    color: COLORS.onSurface,
+  },
+  sectionSubtitle: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 12,
+    color: COLORS.onSurfaceVariant,
+    marginTop: 2,
+  },
+  manageAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: COLORS.surfaceContainerLow,
+    flexShrink: 0,
+  },
+  manageAllText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    color: COLORS.secondary,
+  },
+  childCardsList: {
+    gap: 12,
+  },
+  childCard: {
+    backgroundColor: COLORS.surfaceContainerLowest,
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(230, 238, 255, 0.9)',
+    gap: 14,
+    ...SHADOWS.sm,
+  },
+  childCardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  childIdentity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+    minWidth: 0,
+  },
+  childAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: COLORS.surfaceContainer,
+  },
+  childNameRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
+    flexWrap: 'wrap',
+  },
+  childName: {
+    fontFamily: FONTS.displayBold,
+    fontSize: 16,
+    color: COLORS.onSurface,
+  },
+  childAgeGrade: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 12,
+    color: COLORS.onSurfaceVariant,
+  },
+  childTier: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    color: COLORS.secondary,
+    marginTop: 2,
+  },
+  childStatusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 9,
+    borderWidth: 1,
+    flexShrink: 0,
+  },
+  childStatusOk: {
+    backgroundColor: COLORS.emerald50,
+    borderColor: COLORS.emerald200,
+  },
+  childStatusLocked: {
+    backgroundColor: COLORS.red50,
+    borderColor: COLORS.red200,
+  },
+  childStatusText: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 11,
+  },
+  screenTimeBlock: {
+    gap: 6,
+  },
+  screenTimeLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  screenTimeLeft: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 12,
+    color: COLORS.onSurfaceVariant,
+  },
+  screenTimeRight: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    color: COLORS.onSurface,
+  },
+  screenTimeLimit: {
+    fontFamily: FONTS.sansRegular,
+    color: COLORS.onSurfaceVariant,
+  },
+  progressTrack: {
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: COLORS.surfaceContainer,
+    overflow: 'hidden',
+  },
+  progressBar: {
+    height: '100%',
+    borderRadius: 5,
+  },
+  childFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 2,
+  },
+  childFooterLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    flex: 1,
+  },
+  pendingWarnText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    color: COLORS.amber800,
+  },
+  accountsCountText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 12,
+    color: COLORS.onTertiaryContainer,
+  },
+  manageLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  manageLinkText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    color: COLORS.secondary,
+  },
+  quickGrid: {
+    gap: 10,
+  },
+  quickCard: {
+    backgroundColor: COLORS.surfaceContainerLowest,
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: COLORS.surfaceContainer,
+    gap: 10,
+    ...SHADOWS.sm,
+  },
+  quickCardDark: {
+    borderRadius: 16,
+    padding: 14,
+    gap: 10,
+    ...SHADOWS.sm,
+  },
+  quickCardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  miniSwitch: {
+    width: 44,
+    height: 24,
+    borderRadius: 12,
+    padding: 2,
+    justifyContent: 'center',
+  },
+  miniSwitchTeal: {
+    backgroundColor: COLORS.onTertiaryContainer,
+  },
+  miniSwitchNavy: {
+    backgroundColor: COLORS.primaryContainer,
+  },
+  miniSwitchOff: {
+    backgroundColor: COLORS.surfaceContainerHighest,
+  },
+  miniKnob: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#ffffff',
+  },
+  miniKnobOn: {
+    alignSelf: 'flex-end',
+  },
+  miniKnobOff: {
+    alignSelf: 'flex-start',
+  },
+  quickCardTitle: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 14,
+    color: COLORS.onSurface,
+  },
+  quickCardStatus: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  statusChipMini: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  statusChipMiniText: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 10,
+  },
+  quickCardTitleDark: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 14,
+    color: '#ffffff',
+  },
+  quickCardSubDark: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.82)',
+    marginTop: 2,
+  },
+  summaryCard: {
+    backgroundColor: COLORS.surfaceContainerLowest,
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: COLORS.surfaceContainer,
+    gap: 14,
+    ...SHADOWS.sm,
+  },
+  summaryHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  rangeFilterBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
+    backgroundColor: COLORS.surfaceContainer,
+  },
+  rangeFilterText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 12,
+    color: COLORS.secondary,
+  },
+  metricsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  metricTile: {
+    flex: 1,
+    borderRadius: 12,
+    padding: 11,
+    borderWidth: 1,
+    gap: 3,
+  },
+  metricTileBlocked: {
+    backgroundColor: 'rgba(254, 242, 242, 0.8)',
+    borderColor: COLORS.red100,
+  },
+  metricTileTime: {
+    backgroundColor: COLORS.surfaceContainer,
+    borderColor: COLORS.surfaceContainer,
+  },
+  metricTileSafe: {
+    backgroundColor: 'rgba(236, 253, 245, 0.8)',
+    borderColor: COLORS.emerald100,
+  },
+  metricLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  metricLabel: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 11,
+  },
+  metricValue: {
+    fontFamily: FONTS.displayBold,
+    fontSize: 20,
+    color: COLORS.onSurface,
+    marginTop: 2,
+  },
+  metricUnit: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 11,
+  },
+  chartSection: {
+    gap: 6,
+    paddingTop: 4,
+  },
+  chartHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  chartCaption: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 11.5,
+    color: COLORS.onSurfaceVariant,
+  },
+  chartPeak: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 11.5,
+    color: COLORS.onSurfaceVariant,
+  },
+  barsContainer: {
+    height: 68,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 6,
+    paddingTop: 8,
+  },
+  barSlot: {
+    flex: 1,
+    height: '100%',
+    justifyContent: 'flex-end',
+  },
+  barFill: {
+    width: '100%',
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+  },
+  chartAxisRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  chartAxisText: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 11,
+    color: COLORS.onSurfaceVariant,
+  },
+  sheetBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    justifyContent: 'flex-end',
+  },
+  sheetCard: {
+    backgroundColor: COLORS.surfaceContainerLowest,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    padding: 20,
+    gap: 14,
+    ...SHADOWS.xl,
+  },
+  sheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.surfaceContainer,
+  },
+  sheetTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  sheetIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 11,
+    backgroundColor: COLORS.amber50,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sheetTitle: {
+    fontFamily: FONTS.displayBold,
+    fontSize: 15.5,
+    color: COLORS.onSurface,
+  },
+  sheetSub: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 12,
+    color: COLORS.onSurfaceVariant,
+  },
+  closeBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  requestDetailBox: {
+    backgroundColor: COLORS.surfaceContainerLow,
+    borderRadius: 14,
+    padding: 14,
+    gap: 6,
+  },
+  requestDetailTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  requestLabel: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 12,
+    color: COLORS.onSurface,
+  },
+  requestTag: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    backgroundColor: COLORS.amber100,
+  },
+  requestTagText: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 11,
+    color: COLORS.amber900,
+  },
+  requestChannelTitle: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 14,
+    color: COLORS.onSurface,
+  },
+  requestSafeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingTop: 4,
+  },
+  requestSafeText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 12,
+    color: COLORS.emerald800,
+  },
+  confirmBox: {
+    padding: 14,
+    borderRadius: 14,
+    backgroundColor: COLORS.amber50,
+    borderWidth: 1,
+    borderColor: COLORS.amber200,
+    gap: 10,
+  },
+  confirmTitle: {
+    fontFamily: FONTS.sansBold,
+    fontSize: 13.5,
+    color: COLORS.onSurface,
+  },
+  confirmBody: {
+    fontFamily: FONTS.sansRegular,
+    fontSize: 12.5,
+    color: COLORS.onSurfaceVariant,
+    lineHeight: 18,
+  },
+  confirmBtnRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  confirmCancelBtn: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 11,
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: COLORS.surfaceContainer,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmCancelText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 13,
+    color: COLORS.onSurface,
+  },
+  confirmOkBtn: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmOkText: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 13,
+    color: '#ffffff',
+  },
+  choiceList: {
+    gap: 10,
+  },
+  choiceBtnNavy: {
+    minHeight: 46,
+    borderRadius: 12,
+    backgroundColor: COLORS.primaryContainer,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  choiceBtnTeal: {
+    minHeight: 46,
+    borderRadius: 12,
+    backgroundColor: COLORS.onTertiaryContainer,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  choiceBtnTextWhite: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 13.5,
+    color: '#ffffff',
+  },
+  choiceBtnDeny: {
+    minHeight: 46,
+    borderRadius: 12,
+    backgroundColor: COLORS.red50,
+    borderWidth: 1,
+    borderColor: COLORS.red200,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  choiceBtnTextDeny: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 13.5,
+    color: COLORS.error,
+  },
+});
